@@ -1,0 +1,37 @@
+# This setup's sub-topics. The core ones, in the skill's questions.toml, never change; this file adds
+# to them, makes some stricter, or turns some off, for the repos in config.toml or with --with.
+# Check it with `review custom check <name>`: a broken entry is skipped in a review, and the check
+# refuses it.
+#
+# Fields of a sub-topic (the full list is in the skill's lib/review/questions.py):
+#   id        a new id, such as "SEC-1"; never a core one
+#   group     the core area it belongs in, such as "Robustness" or "Security and privacy"
+#   after     the sub-topic it follows, such as "6f"; without it, it goes at the end
+#   ask       the question, in plain words
+#   any_of    proof a "fine" answer needs at least one of: quote, cite, run, search, link, steps
+#   proof     proof a "fine" answer needs all of, when one kind is not enough
+#   runs      runs a "fine" answer needs, such as { head = "pass", base = "fail" }
+#   applies   facts about the change that make it asked, such as ["code_changed"] or ["always"]
+#   blocking  true, false, or "bug_fix"
+#   agent_na  true when the agent may answer "not_applicable" with a cite
+#   enough    what proof is enough, so the agent stops gathering
+
+# Add a sub-topic.
+# [[question]]
+# id = "SEC-1"
+# group = "Security and privacy"
+# after = "8c"
+# ask = "Does every new endpoint check the caller's role before it reads or writes data?"
+# any_of = ["cite", "run"]
+# applies = ["code_changed"]
+# blocking = true
+
+# Make a core sub-topic stricter: any field given here replaces the core one.
+# [[tighten]]
+# id = "10c"
+# blocking = true
+
+# Turn a core sub-topic off, with a reason of at least 20 characters.
+# [[off]]
+# id = "10d"
+# reason = "This repo is a library with no screens."

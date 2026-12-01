@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fx PR Gauntlet"
+  short_description: "Adversarially falsify Fx pull requests"
+  default_prompt: "Use $pr-gauntlet to brutally review and falsify this committed Fx pull request without editing the active worktree."

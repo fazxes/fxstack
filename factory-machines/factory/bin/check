@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// check: machine checks on the change in a checkout, for the end of a task.
+//
+//   check [--repo <dir>] [--base <commit>]
+//
+// It compares the working tree with the base: the merge-base of HEAD and
+// origin/main, or HEAD when there is none. New files count as part of the
+// change. It prints each finding with path:line and exits 1 when there is any.
+// Exit codes: 0 no findings, 1 findings, 2 a usage or setup problem.
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+const C = require("../lib/checks.js");
+
+const EXIT = { clean: 0, findings: 1, usage: 2 };
+const MAX_NEW_FILE_BYTES = 2 * 1024 * 1024;
+
+function usage(msg) {
+  console.error(`${msg}\nUsage: check [--repo <dir>] [--base <commit>]`);
+  process.exit(EXIT.usage);
+}
+
+function option(name) {
+  const i = process.argv.indexOf(name);
+  if (i < 0) return undefined;
+  if (!process.argv[i + 1]) usage(`${name} needs a value.`);
+  return process.argv[i + 1];
+}
+
+function git(repo, args) {
+  return execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+}
+
+function baseOf(repo) {
+  try { return git(repo, ["merge-base", "HEAD", "origin/main"]).trim(); } catch { return "HEAD"; }
+}
+
+// New files that git does not track, as text; binary and very large files are left out.
+function newFiles(repo) {
+  const out = [];
+  for (const rel of git(repo, ["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter(Boolean)) {
+    const abs = path.join(repo, rel);
+    const st = fs.statSync(abs);
+    if (!st.isFile() || st.size > MAX_NEW_FILE_BYTES) continue;
+    const buf = fs.readFileSync(abs);
+    if (buf.subarray(0, 8192).includes(0)) continue;
+    out.push({ path: rel, text: buf.toString("utf8") });
+  }
+  return out;
+}
+
+const repo = path.resolve(option("--repo") || process.cwd());
+try { git(repo, ["rev-parse", "--is-inside-work-tree"]); } catch { usage(`${repo} is not a git checkout.`); }
+const base = option("--base") || baseOf(repo);
+let diff;
+try { diff = git(repo, ["diff", "-W", "--no-color", "--no-ext-diff", base]); } catch { usage(`${base} is not a commit in ${repo}.`); }
+const readme = path.join(repo, "tests", "tla", "README.md");
+const models = fs.existsSync(readme) ? C.modelAreas(fs.readFileSync(readme, "utf8")) : [];
+// The fuzz map, in an fx checkout that has tests/fuzz/targets.json.
+function fuzzOf(repo) {
+  const targetsPath = path.join(repo, "tests", "fuzz", "targets.json");
+  if (!fs.existsSync(targetsPath)) return undefined;
+  try {
+    const targets = JSON.parse(fs.readFileSync(targetsPath, "utf8")).targets || [];
+    const sources = {};
+    for (const rel of git(repo, ["ls-files", "-z", "--", "*.zig"]).split("\0").filter(Boolean)) {
+      try { sources[rel] = fs.readFileSync(path.join(repo, rel), "utf8"); } catch { /* deleted in the work tree */ }
+    }
+    const workflow = path.join(repo, ".github", "workflows", "fuzz.yml");
+    return { targets: C.fuzzMap(targets, sources), setupGlobs: C.fuzzSetupGlobs(fs.existsSync(workflow) ? fs.readFileSync(workflow, "utf8") : "") };
+  } catch (e) {
+    console.error(`check: skipped the fuzz checks: ${e.message}`);
+    return undefined;
+  }
+}
+const findings = C.analyze(diff, newFiles(repo), { models, fuzz: fuzzOf(repo) });
+
+const short = base === "HEAD" ? "HEAD" : base.slice(0, 10);
+if (findings.length === 0) {
+  console.log(`check: no findings in the change against ${short}.`);
+  process.exit(EXIT.clean);
+}
+console.log(`check: ${findings.length} findings in the change against ${short}.\n`);
+for (const f of findings) {
+  console.log(`- ${f.check} at ${f.line ? `${f.path}:${f.line}` : f.path}: ${f.text}`);
+  console.log(`  ${C.CHECKS[f.check]}`);
+}
+console.log("\nAct on each one as its line says, or name it in your report with the reason.");
+process.exit(EXIT.findings);

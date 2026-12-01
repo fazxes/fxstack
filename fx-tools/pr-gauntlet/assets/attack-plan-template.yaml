@@ -1,0 +1,17 @@
+run_id: ""
+manifest_id: ""
+selected_passes: []
+skipped_passes: []
+attacks:
+  - id: ""
+    claim_ids: []
+    class: ""
+    preconditions: []
+    command: ""
+    timeout_seconds: 0
+    repeat_count: 1
+    oracle: ""
+    fired_evidence: ""
+    base_result: ""
+    required_artifacts: []
+    cleanup: ""

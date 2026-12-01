@@ -1,0 +1,6 @@
+interface:
+  display_name: "Fx Runtime Harness"
+  short_description: "Generate live Fx runtime evidence before planning"
+  default_prompt: "Use $runtime-harness to generate and run a task-specific live harness for this Fx issue before planning a solution."
+policy:
+  allow_implicit_invocation: false

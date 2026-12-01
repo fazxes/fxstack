@@ -1,0 +1,25 @@
+# Python. Used when the repo has pyproject.toml, setup.py or setup.cfg, or the change touches a .py file.
+name = "python"
+detect = ["pyproject.toml", "setup.py", "setup.cfg"]
+extensions = [".py"]
+comment = "#"
+test_paths = '(^|/)tests?/|(^|/)test_[^/]*\.py$|_test\.py$'
+test_line = '^\s*def test_|^\s*class Test'
+def = '^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)|^\s*class\s+([A-Za-z_]\w*)'
+pub = '^(?:async\s+)?def\s+([A-Za-z]\w*)|^class\s+([A-Za-z]\w*)'
+import = '^\s*from\s+(\S+)\s+import|^\s*import\s+(\S+)'
+bool_param = '\bdef\s+\w+\([^)]*:\s*bool\b'
+debug_print = '^\s*print\(|\bbreakpoint\(|pdb\.set_trace\('
+sleep = '\btime\.sleep\(|asyncio\.sleep\('
+skip_test = '@(?:unittest\.)?skip|pytest\.mark\.skip|\.skipTest\('
+skipped = 'skipped=(\d+)|(\d+) skipped'
+passed = 'Ran (\d+) tests?|(\d+) passed'
+
+[[command]]
+role = "test"
+run = "python3 -m pytest -q"
+mentions = { files = ["pyproject.toml", "setup.cfg", "pytest.ini"], text = "pytest" }
+
+[[command]]
+role = "test"
+run = "python3 -m unittest discover -q"

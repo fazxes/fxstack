@@ -1,0 +1,72 @@
+# A release setup. `release setup check <name>` refuses anything broken.
+# Every key is optional; what's shown is the default unless it says "example".
+
+# The repos this setup applies to by itself, written "owner/name".
+repos = []
+
+# The product name as it must be spelled in the changelog (example: "acme"). Other casings are refused.
+product = ""
+
+tag_prefix = "v"
+base = "main"
+
+# The file that holds the version, and a regex with a (?P<version>...) group that matches it exactly once.
+# Example: version_file = "package.json", version_pattern = '"version": "(?P<version>[0-9.]+)"'
+version_file = ""
+version_pattern = ""
+
+changelog_file = "CHANGELOG.md"
+# Only the newest entry carries these. The cut moves them.
+markers = ["<!-- release:start -->", "<!-- release:end -->"]
+# The section headings an entry may use, in the order they should appear.
+sections = ["Breaking Changes", "New Features", "Improvements", "Bug Fixes", "Security"]
+summary_max = 400
+bullet_max = 360
+
+# The git identity the release commit must have, and whether it is signed.
+# Example: identity = { name = "Sam", email = "sam@example.com" }
+identity = {}
+sign = true
+
+# The release PR. {version} is replaced.
+branch = "prepare-v{version}"
+title = "Prepare v{version} release"
+labels = []
+body = ""
+merge = "merge"          # merge, squash, or rebase
+checks = []              # shell commands run in the release worktree before the commit; any failure stops the cut
+worktree_root = ""       # where the release worktree goes, relative to the checkout (default: ~/.release/worktrees)
+
+# The release CI. Workflow file names the merge starts, and which of them must succeed.
+workflows = []
+expect_runs = []
+# Environments the script may approve by itself, and the ones only the person may. A gate in neither waits for the
+# person too. Never put the gate that makes the release public in approve.
+approve = []
+final = []
+# Workflows whose runs on the release PR's own head are cancelled once the PR merges.
+cancel_superseded = []
+# Workflows whose older runs still waiting for approval are cancelled once the release's own run starts.
+cancel_older_waiting = []
+# Job names (wildcards allowed) whose failure is rerun once. Any other failure goes to the person.
+rerun_once = []
+
+# What "public" means. verify_expect may use {version}.
+verify_url = ""
+verify_expect = ""
+release_assets_min = 0
+npm_package = ""
+
+# Phrases the changelog must not use, and what to write instead.
+# [[banned]]
+# phrase = "blazing"
+# use = "the measured number"
+# why = "say how fast"
+
+# Follow-up tasks. when: after-approve, during-ci, or after-public. kind: pr (done when the PR merges) or note.
+# How to do each one goes in tasks.md.
+# [[tasks]]
+# id = "docs"
+# title = "Update the docs site"
+# when = "after-public"
+# kind = "pr"

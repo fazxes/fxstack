@@ -1,0 +1,444 @@
+# The review's areas and their sub-topics, asked in this order. Fields: lib/review/questions.py.
+# Built from the areas table; each sub-topic's checks come from the questions it replaced.
+
+[[question]]
+id = "0a"
+group = "Bugs"
+ask = "Bugs in the changed code, found by reading it. Before any other area, read every changed hunk of each file on the list, with the code around it and what it calls, and look for what is wrong: a wrong condition or order of steps, a missed case or error path, state left wrong after an error, cancel, or retry, a bug the change fixes in one place and leaves in another, shared state used without its lock, a leak, a wrong number, unit, or boundary. For each file, say what you checked, with a file:line. Answer \"problem\" for every bug you find, each with its file:line and the input or order of events that triggers it, even when no later sub-topic asks about it. Answer \"fine\" only when you read every file and found none."
+proof = ["list"]
+list = "prod_files"
+item_ref = "any"
+cover_all = true
+applies = ["code_changed"]
+blocking = true
+enough = "Every changed hunk read, with what it calls. Start a run only to settle a bug you suspect and cannot confirm by reading."
+
+[[question]]
+id = "0b"
+group = "Bugs"
+ask = "The same mistake elsewhere. For each mistake the change fixes, and each rule it states (in a code comment, the description, or a test name), search for other places with the same pattern: the change's own other hunks, the callers, and the functions beside it. Answer \"problem\" for every place that still has the mistake, with its file:line; \"fine\" names the searches and what each found."
+proof = ["search"]
+applies = ["code_changed"]
+blocking = false
+enough = "One search for each fix or rule the change states, and a read of each hit."
+
+[[question]]
+id = "1a"
+group = "Claim"
+ask = "What it must deliver, quoted, and what it says it does not do. What must this change deliver? Say it in one sentence from the user's side, and quote where it was asked for. What does the change say it does not do?"
+any_of = ["quote"]
+applies = ["always"]
+blocking = false
+
+[[question]]
+id = "1b"
+group = "Claim"
+ask = "The acceptance check, and for a bug fix what shows the bug. What is the acceptance check: the exact steps and the result that show it is done? Question 3a runs it. What was wrong or missing before, and what shows it (a repro, a failing test on main, a log, the issue)?"
+any_of = ["steps"]
+applies = ["always"]
+blocking = false
+enough = "A quote or cite of the problem. Run main only when the PR gives a way to reproduce it; the script builds both sides at the start."
+
+[[question]]
+id = "2a"
+group = "Build and tests"
+ask = "Builds and passes format, lint, and type checks. Does it build, and pass the repo's format, lint, and type checks?"
+proof = ["run"]
+runs = { head = "pass_unless_base_fails" }
+commands = ["build", "format", "lint", "typecheck"]
+script = true
+applies = ["code_changed"]
+blocking = true
+
+[[question]]
+id = "2b"
+group = "Build and tests"
+ask = "Tests pass, none newly failing or skipped. Do all tests pass on the PR? Is any test that passes on main now failing, and is any test newly skipped? The report shows the skipped count on the PR and on main."
+proof = ["run"]
+runs = { head = "pass_unless_base_fails", base = "any" }
+commands = ["test"]
+script = true
+applies = ["code_changed"]
+blocking = true
+
+[[question]]
+id = "3a"
+group = "Does it work"
+ask = "The acceptance check passes on the PR's built artifact and fails on main. Run the acceptance check from 1b on the built artifact the user gets (the binary, package, or deployed build), in a realistic setup, not the simplest happy path. Does the PR pass it, and does main fail it?"
+proof = ["run"]
+runs = { head = "pass", base = "fail" }
+applies = ["always"]
+blocking = true
+enough = "One acceptance script, run once on each side against the built program. Later questions can cite these runs."
+
+[[question]]
+id = "3b"
+group = "Does it work"
+ask = "It reaches every path, from where a user starts to the result. Trace the path from where a user starts (a command, a request, a click, an API call) through the changed code to the result. Is the change on that path? Does it reach every path that runs this behavior: other entry points, other callers, other platforms, saved or resumed state?"
+any_of = ["cite"]
+applies = ["code_changed"]
+blocking = true
+
+[[question]]
+id = "3c"
+group = "Does it work"
+ask = "It fixes the cause, not the symptom (bug fixes). Does it fix the cause, rather than hide the symptom with a retry, a caught-and-ignored error, a sleep, or a special case? When the cause is in a dependency or an outside service, fix it there, or keep the workaround small, in one place, and linked to the upstream issue."
+any_of = ["cite"]
+applies = ["bug_fix"]
+blocking = "bug_fix"
+
+[[question]]
+id = "3d"
+group = "Does it work"
+ask = "No existing flow works worse than on main. Does any existing flow work worse on the PR than on main? Run the repo's core flows on both and compare output, time, and errors."
+proof = ["run"]
+runs = { head = "finished", base = "finished" }
+shows = "nearby_tests"
+applies = ["code_changed"]
+blocking = true
+enough = "Reuse the hard checks' test runs for the repo's own test suite; do not run it again. Then run the end-to-end or integration tests from the list below that exercise the changed code, once per side. Each run is cut off after 15 minutes, and a run that is cut off shows nothing, so pick the ones that matter. Do not write new test suites."
+max_seconds = 900
+
+[[question]]
+id = "3e"
+group = "Does it work"
+ask = "What the user sees, including failures, and nothing new to learn where a default would do. What does the user see before, during, and after the change? For each failure, what can they do next? What will a user try that the design did not plan for: the wrong order, a double action, interrupting, retrying? If this ships and the user tries again tomorrow, what is the first thing that still fails? Does it add something the user must decide or learn: a prompt, option, mode, flag, or new concept? Could a right default replace it?"
+any_of = ["cite", "run"]
+applies = ["user_facing"]
+blocking = false
+enough = "Reuse the acceptance runs where they show what the user sees; at most one more run per side."
+
+[[question]]
+id = "4a"
+group = "Lean"
+ask = "Every new piece is needed now, nothing built ahead of need. For every new piece of code the diff adds (file, function, type, setting, flag), which requirement from 1a needs it? Mark anything no requirement needs as \"cut\". Is anything built for one user or for a need nobody asked for: an interface, wrapper, generic, option, setting, or plugin point?"
+proof = ["list"]
+list = "new_units"
+applies = ["new_units"]
+blocking = false
+
+[[question]]
+id = "4b"
+group = "Lean"
+ask = "It reuses what exists, and nothing is defined twice. For each new piece of code on 4a's list, does the repo already have code that does the same, or something close? If so, why not reuse or extend it? Is any value, rule, list, or user-facing text now defined in two places?"
+proof = ["list", "search"]
+list = "new_units"
+item_ref = "search"
+applies = ["new_units", "code_changed"]
+blocking = false
+
+[[question]]
+id = "4c"
+group = "Lean"
+ask = "One concern per PR (flag over 400 changed lines). Does anything in the diff belong to another concern (a refactor, rename, formatting, unrelated fix) that should be its own PR? Over 400 changed lines, not counting tests and generated files, the script flags it: say why it cannot be split."
+any_of = ["cite"]
+applies = ["always"]
+blocking = false
+
+[[question]]
+id = "4d"
+group = "Lean"
+ask = "Nothing left dead, and no simpler way by removing code. What does this make dead, and is it removed: old code, flags, files, tests? Could the goal be reached by removing or simplifying existing code, such as dropping a special case, instead of adding code?"
+any_of = ["search"]
+applies = ["code_changed"]
+blocking = false
+
+[[question]]
+id = "5a"
+group = "Tests"
+ask = "An end-to-end or integration test fails on main and passes on the PR. Which end-to-end or integration test fails on main and passes on the PR? A unit test counts only when no end-to-end or integration test can reach the behavior, with the reason why."
+proof = ["run"]
+runs = { head = "pass", base = "fail" }
+applies = ["code_changed"]
+blocking = false
+enough = "The PR's own new or changed test, run once on each side. It can be the same run as 3a."
+
+[[question]]
+id = "5b"
+group = "Tests"
+ask = "New tests run in the repo's test command and check what users see. Do the new or changed tests actually run in the repo's test command, and do they check what the user sees rather than incidental output?"
+any_of = ["cite", "run"]
+applies = ["tests_changed"]
+blocking = false
+enough = "Cite the test run the script made for 2b, and the assertions."
+
+[[question]]
+id = "5c"
+group = "Tests"
+ask = "Edge cases have tests, and new parsing is fuzzed. Which edge cases does the change have (empty, very large, invalid, boundary values, repeated, interrupted, at the same time), and what covers each? Does new parsing code have a fuzz or generated-input test, and does it pass?"
+any_of = ["cite", "run"]
+applies = ["code_changed", "parser"]
+blocking = false
+
+[[question]]
+id = "5d"
+group = "Tests"
+ask = "Tests are not flaky: run twice, no sleeps or real network. Are the tests deterministic: no real network, no sleeps for ordering, no dependence on time, order, or the developer's machine? Run them twice."
+any_of = ["run"]
+shows = "nearby_tests"
+applies = ["tests_changed"]
+blocking = false
+enough = "Run only the new or changed tests twice on the PR, not the whole suite."
+
+[[question]]
+id = "6a"
+group = "Robustness"
+ask = "Bad or hostile input is limited and checked. For every outside input the change reads, is its size limited and its content checked? Try a bad or hostile input."
+proof = ["run"]
+runs = { head = "any" }
+applies = ["outside_input"]
+blocking = true
+enough = "Try it on the PR: one script or test that feeds the change a hostile input, such as a symlink to a file outside the repo, a special file like /dev/tty, a huge or malformed file, or text with control characters. Reading the code is not enough."
+
+[[question]]
+id = "6b"
+group = "Robustness"
+ask = "Errors name the real cause and a next step. Does every new error reach the user or caller with a message that names the real cause (not a generic or wrapped one) and a next step, with nothing swallowed and no crash on an expected failure?"
+any_of = ["cite"]
+applies = ["code_changed"]
+blocking = false
+enough = "One targeted script or test, or a cite when the code shows it."
+
+[[question]]
+id = "6c"
+group = "Robustness"
+ask = "Nothing hangs or leaks; cancel works. Can anything hang or leak: an outside call with no timeout, no way to cancel, files, processes, or handles left open on some exit path?"
+proof = ["run"]
+runs = { head = "any" }
+applies = ["net_proc_fs"]
+blocking = true
+enough = "Try it on the PR: one script or test that makes an outside call or file read block (a slow server, a fifo, /dev/tty), then cancels or exits, and shows it returns and leaves nothing open. Reading the code is not enough."
+
+[[question]]
+id = "6d"
+group = "Robustness"
+ask = "Numbers and text at boundaries (overflow, units, off by one, cut characters). Numbers and text: can anything overflow, round wrong, mix units or time zones, be off by one at a boundary, or cut text in the middle of a character?"
+any_of = ["cite"]
+applies = ["code_changed"]
+blocking = true
+enough = "One targeted script or test, or a cite when the code shows it."
+
+[[question]]
+id = "6e"
+group = "Robustness"
+ask = "Killed mid-step, it recovers with nothing lost or done twice. Kill or interrupt it at each step that matters (mid-write, mid-request, mid-save). Does it recover with nothing lost and nothing done twice?"
+any_of = ["run"]
+applies = ["saved_formats", "net_proc_fs"]
+blocking = true
+enough = "One targeted script or test, or a cite when the code shows it."
+
+[[question]]
+id = "6f"
+group = "Robustness"
+ask = "Concurrency: shared state protected, threads and tasks stopped and waited for. Concurrency: is shared state protected, is nothing slow done while holding a lock, and is every thread, task, or child process stopped and waited for on every exit?"
+any_of = ["cite"]
+applies = ["concurrency"]
+blocking = true
+enough = "One targeted script or test, or a cite when the code shows it."
+
+[[question]]
+id = "7a"
+group = "Performance and memory"
+ask = "Work on hot paths, or work that grows with data. Does it add work on a hot path, or work that grows with data or history? Measure it when in doubt."
+any_of = ["cite", "run"]
+applies = ["code_changed"]
+blocking = false
+enough = "A cite, or one timing run per side of the changed path."
+
+[[question]]
+id = "7b"
+group = "Performance and memory"
+ask = "Memory, and anything that grows without a limit. Does anything grow without a limit: a list, cache, queue, retry, log, or memory use?"
+any_of = ["cite"]
+applies = ["code_changed"]
+blocking = true
+
+[[question]]
+id = "7c"
+group = "Performance and memory"
+ask = "Nothing slow blocks the user without feedback. Does anything slow (network, disk, large input) block the user or the main loop without feedback? Does a local action, like typing, sending, or exiting, wait on the network?"
+any_of = ["cite", "run"]
+applies = ["user_facing", "net_proc_fs"]
+blocking = false
+enough = "One targeted script or test, or a cite when the code shows it."
+
+[[question]]
+id = "7d"
+group = "Performance and memory"
+ask = "Size, startup, and memory compared with main. What does the change cost? Compare the built artifact's size, startup time, and memory on the PR and on main."
+any_of = ["run"]
+applies = ["code_changed"]
+blocking = false
+enough = "Measure the builds the script already made (size, start time): one command per side. Do not rebuild."
+
+[[question]]
+id = "8a"
+group = "Security and privacy"
+ask = "Outside input cannot reach a shell, query, path, HTML, or the terminal unchecked. Can outside input reach a shell, a query, a file path, HTML, the terminal, or a deserializer without being checked or escaped?"
+proof = ["cite", "run"]
+applies = ["outside_input"]
+blocking = true
+enough = "One targeted script or test, or a cite when the code shows it."
+
+[[question]]
+id = "8b"
+group = "Security and privacy"
+ask = "Secrets and personal data stay out of logs, output, and files. Are secrets (tokens, keys, passwords) kept out of logs, errors, output, URLs, and committed files? Does the change collect, store, log, or send personal or user data? Is each one needed, kept only as long as needed, and visible to the user?"
+any_of = ["search"]
+applies = ["always", "code_changed"]
+blocking = true
+
+[[question]]
+id = "8c"
+group = "Security and privacy"
+ask = "Permission checks are kept, not bypassed or widened. Are sign-in and permission checks kept, not bypassed or widened, with \"deny\" as the default?"
+proof = ["cite"]
+applies = ["auth_paths"]
+blocking = true
+
+[[question]]
+id = "8d"
+group = "Security and privacy"
+ask = "New dependencies are needed, pinned, maintained, and allowed. Is every new dependency needed, maintained, pinned to a version, free of known vulnerabilities, and under a license the repo allows?"
+any_of = ["cite"]
+applies = ["deps_changed"]
+blocking = false
+
+[[question]]
+id = "9a"
+group = "Architecture and good practices"
+ask = "Right module and layer, and one owner for each piece of state. Is every new piece of code in the module or layer that owns that job, with no new import in a direction the repo forbids? Is new state owned by one part of the code, with one source of truth and a clear life cycle (created, changed, cleaned up)?"
+any_of = ["cite"]
+applies = ["code_changed", "new_units"]
+blocking = false
+
+[[question]]
+id = "9b"
+group = "Architecture and good practices"
+ask = "The code follows good-practices.md. Does the code follow written good practice: the skill's `good-practices.md`, the repo's own written rules (such as its AGENTS.md or CONTRIBUTING.md), the language's standard library and official guides, and the specs it uses? Existing code in the repo is not proof that a pattern is right."
+proof = ["list"]
+list = "practice_flags"
+applies = ["code_changed"]
+blocking = false
+
+[[question]]
+id = "9c"
+group = "Architecture and good practices"
+ask = "A changed shared function is right for every caller. When a shared function's behavior changes, is the new behavior right for every caller, rather than bent for one?"
+proof = ["list"]
+list = "callers"
+applies = ["shared_function_changed"]
+blocking = true
+
+[[question]]
+id = "9d"
+group = "Architecture and good practices"
+ask = "A published spec or format is followed. When it implements a published spec, protocol, or format, does it follow the spec and handle the cases the spec requires?"
+any_of = ["cite", "link"]
+agent_na = true
+applies = ["code_changed"]
+blocking = true
+enough = "Cite the spec section; reuse earlier runs where they cover it."
+
+[[question]]
+id = "9e"
+group = "Architecture and good practices"
+ask = "Each new mechanism's design is stated (diagrams for structural changes). For each new mechanism in product code, not tests (a new file, background work, a saved field, a new outside connection), does the description say why it is needed and why something simpler was not enough? For a structural change, does it show the architecture before and after as two Mermaid diagrams?"
+any_of = ["quote"]
+mermaid = true
+applies = ["new_units", "structural_change"]
+blocking = false
+
+[[question]]
+id = "9f"
+group = "Architecture and good practices"
+ask = "How well-regarded projects solve it. How do well-regarded projects or standards solve the same problem? Does the change take the proven approach, or say why not?"
+any_of = ["link"]
+applies = ["new_units"]
+blocking = false
+
+[[question]]
+id = "10a"
+group = "Compatibility and operations"
+ask = "Saved data still reads, before and after rollback. Can data saved before this change still be read, and still be read after rolling the change back? Is a migration needed?"
+any_of = ["run"]
+applies = ["saved_formats"]
+blocking = true
+
+[[question]]
+id = "10b"
+group = "Compatibility and operations"
+ask = "Public interfaces keep working, or the change is called out. Does a public interface change (an API, command, flag, setting, or output format)? Does every removal or rename keep working or get called out?"
+any_of = ["cite"]
+applies = ["public_interface"]
+blocking = true
+
+[[question]]
+id = "10c"
+group = "Compatibility and operations"
+ask = "Dropped, refused, or failed actions are logged. Are dropped, refused, or failed actions logged so someone can debug them? (Leftover debug prints are GP-21.)"
+any_of = ["cite"]
+applies = ["code_changed"]
+blocking = false
+
+[[question]]
+id = "10d"
+group = "Compatibility and operations"
+ask = "Every supported platform, keyboard-only use, screen readers, other languages. Does it work the same on every platform the repo supports: operating system, CPU, runtime, file system? Can every new screen or control be used with the keyboard alone, with a screen reader, and in other languages, with no text built into the code?"
+any_of = ["cite"]
+applies = ["platform_code", "user_interface"]
+blocking = false
+
+[[question]]
+id = "10e"
+group = "Compatibility and operations"
+ask = "The least sure assumption, and how to turn the change off. Which assumption is least sure, what breaks if it is false, and how is the change turned off or rolled back if it goes wrong?"
+any_of = ["cite"]
+applies = ["new_units"]
+blocking = false
+
+[[question]]
+id = "11a"
+group = "Description and docs"
+ask = "The description matches the diff, and its claims are measured. Does the PR description match the diff: no change it leaves out, and no claim the diff does not back up? Is every number or \"faster, smaller, more reliable\" claim in the description backed by a measurement anyone can repeat, under the same conditions, on main and on the PR?"
+proof = ["list", "quote"]
+list = "changed_files"
+applies = ["always", "claim_in_description"]
+blocking = false
+enough = "Reuse earlier runs that measure the claim; at most one more run per side."
+
+[[question]]
+id = "11b"
+group = "Description and docs"
+ask = "It shows the result before and after. Does the description show the result before and after: output, a screenshot, numbers, or the exact old and new messages the user sees?"
+any_of = ["quote"]
+applies = ["always"]
+blocking = false
+
+[[question]]
+id = "11c"
+group = "Description and docs"
+ask = "Help, docs, and changelog are updated. Are help text, docs, and the changelog updated where users would look?"
+any_of = ["cite"]
+applies = ["user_facing"]
+blocking = false
+
+[[question]]
+id = "11d"
+group = "Description and docs"
+ask = "What could not be checked here, and how it will be. What could not be checked here (it needs CI, a real device, or production data), and how will it be checked?"
+proof = ["list"]
+agent_list = true
+item_ref = "any"
+none_ok = true
+applies = ["always"]
+blocking = false
+
+[[question]]
+id = "12a"
+group = "Last look"
+ask = "Anything else wrong. Name the riskiest part of the change that no answer so far has checked (an input, an order of events, a failure, another caller), check it by reading or with a run, and say what you found. Answer \"problem\" for a bug found here, or one you noticed earlier in the review that no \"problem\" answer names yet."
+any_of = ["cite", "run"]
+applies = ["code_changed"]
+blocking = false
+enough = "One check of the riskiest part nothing has checked yet."

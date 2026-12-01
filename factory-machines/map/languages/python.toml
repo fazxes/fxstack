@@ -1,0 +1,24 @@
+# How map reads Python. Format: lib/mapping/packs.py. Copy to ~/.map/languages/python/pack.toml to change it.
+name = "python"
+grammar = "python"
+extensions = [".py"]
+import_style = "python-modules"
+
+[[functions]]
+kind = "function_definition"
+name = "name"
+
+[[containers]]
+kind = "class_definition"
+name = "name"
+
+[tests]
+name_prefix = "test"
+container_prefix = "Test"
+# unittest classes are often named FooTests, so every function in a test file is a test too
+files = ["test_*.py", "*_test.py"]
+
+[indexer]
+command = ["{home}/indexers/scip-python/node_modules/.bin/scip-python", "index", "--quiet",
+           "--project-name", "repo", "--project-version", "0", "--cwd", "{root}", "--output", "{out}"]
+install = "npm install --prefix {home}/indexers/scip-python @sourcegraph/scip-python@0.6.8"

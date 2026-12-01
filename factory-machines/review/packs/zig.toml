@@ -1,0 +1,32 @@
+# Zig. Used when the repo has build.zig or the change touches a .zig file.
+name = "zig"
+detect = ["build.zig", "build.zig.zon"]
+extensions = [".zig"]
+comment = "//"
+test_paths = '(^|/)tests/|_tests?\.zig$'
+test_line = '^\s*test\b'
+def = '^\s*(?:pub\s+)?(?:export\s+)?(?:inline\s+)?fn\s+([A-Za-z_]\w*)|^\s*(?:pub\s+)?const\s+([A-Za-z_]\w*)\s*=\s*(?:extern\s+|packed\s+)?(?:struct|union|enum|opaque)\b'
+pub = '^\s*pub\s+(?:inline\s+)?(?:fn|const|var)\s+([A-Za-z_]\w*)'
+import = '@import\("([^"]+)"\)'
+bool_param = '\bfn\s+\w+\([^)]*:\s*bool\b'
+debug_print = 'std\.debug\.print\('
+sleep = '\bsleep\('
+skip_test = 'error\.SkipZigTest'
+# The Build Summary line, printed once: "9984/9992 tests passed (8 skipped)".
+skipped = '^Build Summary: .*tests passed \((\d+) skipped'
+passed = '^Build Summary: .*?(\d+)/\d+ tests passed'
+
+[[command]]
+role = "build"
+run = "zig build"
+exists = ["build.zig"]
+
+[[command]]
+role = "format"
+run = "git ls-files -z '*.zig' | xargs -0 zig fmt --check"
+exists = ["build.zig"]
+
+[[command]]
+role = "test"
+run = "zig build test --summary all"
+exists = ["build.zig"]

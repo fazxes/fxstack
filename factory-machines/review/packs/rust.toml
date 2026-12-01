@@ -1,0 +1,31 @@
+# Rust. Used when the repo has Cargo.toml or the change touches a .rs file.
+name = "rust"
+detect = ["Cargo.toml"]
+extensions = [".rs"]
+comment = "//"
+test_paths = '(^|/)tests/'
+test_line = '#\[(tokio::)?test\]'
+def = '^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)|^\s*(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|type)\s+([A-Za-z_]\w*)'
+pub = '^\s*pub\s+(?:async\s+)?(?:fn|struct|enum|trait|type|const|static|mod)\s+([A-Za-z_]\w*)'
+import = '^\s*use\s+([^;]+);'
+bool_param = '\bfn\s+\w+[^)]*:\s*bool\b'
+debug_print = '\b(println|dbg|eprintln)!\('
+sleep = 'thread::sleep|time::sleep'
+skip_test = '#\[ignore\]'
+skipped = '(\d+) ignored'
+passed = '(\d+) passed'
+
+[[command]]
+role = "build"
+run = "cargo build"
+exists = ["Cargo.toml"]
+
+[[command]]
+role = "format"
+run = "cargo fmt --check"
+exists = ["Cargo.toml"]
+
+[[command]]
+role = "test"
+run = "cargo test"
+exists = ["Cargo.toml"]

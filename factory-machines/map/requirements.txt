@@ -1,0 +1,3 @@
+# The parsing engine, installed by `bin/map engine install --yes` into ~/.map/engine/py<version>/.
+# lib/mapping/engine.py reads this pin; change it only with the tests and mutations passing on the new version.
+ast-grep-py==0.51.0

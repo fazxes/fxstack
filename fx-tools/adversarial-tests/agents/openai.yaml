@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adversarial tests"
+  short_description: "Build, profile, and thrash Fx tests"
+  default_prompt: "Use $adversarial-tests with the behavior-map artifact to stress-test this Fx change and report evidence."

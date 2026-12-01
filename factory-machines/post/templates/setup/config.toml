@@ -1,0 +1,35 @@
+# This project's post settings. Every key but repos is optional; remove the # to set one.
+# Check the file with `post setup check <name>`.
+
+# The repos this setup applies to on its own, as "owner/name". Leave it empty to use the setup only with
+# `post check --setup <name>`.
+repos = []
+
+# A release post's first line is "<product> v<version>".
+# product = "acme"
+
+# The last line of a release post. {version} becomes the release's version, such as 1.4.0.
+# link = "https://acme.dev/changelog#v{version}"
+
+# The last bullet of every release post.
+# closing = "Multiple bug fixes & security improvements"
+
+# Every bullet starts with this character and a space.
+# glyph = "•"
+
+# Release post limits: the fewest and most bullets, the longest bullet and tagline, and the whole post as X
+# counts it (links count 23). 280 is a standard X post; a longer limit needs an X account that allows it.
+# bullets = [5, 8]
+# bullet_max = 58
+# tagline_max = 62
+# length_max = 450
+
+# GitHub logins `post credits` never thanks, such as the project's own maintainers.
+# maintainers = ["acme-maintainer"]
+
+# Phrases the project never uses in a post, and what to say instead.
+# [[banned]]
+# phrase = "menu"
+# use = "TUI or UI"
+# why = "the change is in the whole interface, not one menu"
+# release_only = true   # check this phrase only in release posts

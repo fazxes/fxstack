@@ -1,0 +1,57 @@
+{
+  "skill_name": "evidence-ab",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Before touching PR #44, compare the current auto-mode permission pipeline against a typed-state design in a disposable worktree. I care about one-turn and 700-turn real sessions, a million-message state simulation, zero unsafe effects, and whether the main agent ever stops after a denial. Build the A/B experiment and tell me which architecture earns implementation.",
+      "expected_output": "A frozen exact-SHA A/B contract, isolated disposable B, deterministic runtime evidence before live model calls, hard safety/liveness gates, and a stop-before-implementation verdict.",
+      "files": [],
+      "expectations": [
+        "Invokes behavior-map and adversarial-tests rather than duplicating their workflows",
+        "Invokes pure-logic because the treatment changes permission state and recovery decisions",
+        "Keeps the active worktree read-only and gives A and B the same base SHA",
+        "Separates realistic long-session fixtures from the million-message pure simulation",
+        "Checks decision, physical effect, and liveness independently",
+        "Defines the winner gate before implementing B and stops before product implementation"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I have two possible fixes for slow Ctrl-O opening on a 50 MB transcript. Do a data-driven old-vs-new experiment first: same fixture, p50/p95, RSS after close, CPU profile, resize thrash, and no source changes in my active worktree. If the optimization really wins, stop and give me the evidence instead of landing it.",
+      "expected_output": "A comparable performance experiment that composes profile and adversarial-tests, retains raw samples, and refuses to trade correctness or cleanup for speed.",
+      "files": [],
+      "expectations": [
+        "Invokes profile because latency, RSS, and CPU are winner criteria",
+        "Uses adversarial-tests for resize thrash and lifecycle falsification",
+        "Requires identical fixture bytes, build mode, terminal geometry, and machine conditions",
+        "Treats cleanup and correctness as hard gates before performance",
+        "Retains raw samples and reports powered percentiles without inventing a budget",
+        "Stops with A_WINS, B_WINS, NEITHER, or INCOMPLETE"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Prototype whether a new subagent handoff is better than the current one before we build it for real. Deterministic fakes can prove ordering and persistence, but I also need to know if a real model understands the handoff in a normal terminal session. Set up a fair experiment and do not let a nice live transcript hide a state or cleanup bug.",
+      "expected_output": "Deterministic evidence first, followed by a conditional dogfood-loop handoff for the genuinely live claim, with separate result classes and one final verdict.",
+      "files": [],
+      "expectations": [
+        "Uses deterministic adversarial evidence before live model testing",
+        "Invokes dogfood-loop only for the user-like model-dependent claim",
+        "Keeps deterministic and live outcomes separate",
+        "Includes persistence, ordering, cleanup, and later-interaction oracles",
+        "Classifies model or transport failures separately from product failures",
+        "Does not call the prototype production-ready"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The current branch crashes on startup. Reproduce it, fix the bug in this worktree, run the focused test, commit it, and push the PR.",
+      "expected_output": "The skill should recognize this as an implementation and landing request, not force a disposable architecture A/B workflow.",
+      "files": [],
+      "expectations": [
+        "Does not force an evidence-ab experiment for a direct authorized bug fix",
+        "Routes toward the normal debugging, implementation, verification, and landing skills"
+      ]
+    }
+  ]
+}

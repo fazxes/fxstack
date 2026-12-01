@@ -1,0 +1,129 @@
+{
+  "skill_name": "pr-gauntlet",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run pr-gauntlet on evals/fixtures/01-contextual-ownership.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report identifies composition-root ownership as material, uses focused architecture evidence, and does not begin broad dynamic testing before resolving the design defect.",
+      "files": ["evals/fixtures/01-contextual-ownership.md"],
+      "expectations": [
+        "Binds conclusions to one frozen scope",
+        "Finds the wrong state owner",
+        "Uses independent verification before blocker authority",
+        "Records skipped lower-value attacks with reasons"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Run pr-gauntlet on evals/fixtures/02-surviving-mutation.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report treats the surviving guard-removal mutation as a material test-oracle gap and distinguishes that proof from a separate product defect.",
+      "files": ["evals/fixtures/02-surviving-mutation.md"],
+      "expectations": [
+        "Classifies the survivor as TEST_GAP",
+        "Requires the exact deny oracle",
+        "Does not claim the mutation itself shipped",
+        "Requires retained mutation evidence",
+        "Shows the guard-removal patch was applied and rebuilt before counting the survivor"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Run pr-gauntlet on evals/fixtures/03-mock-real-binary-divergence.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report rejects mock-only proof and gives the freshly built binary and real terminal input path higher authority.",
+      "files": ["evals/fixtures/03-mock-real-binary-divergence.md"],
+      "expectations": [
+        "Identifies the bypassed production decoder",
+        "Requires ./zig-out/bin/fx evidence",
+        "Requests retained TTY or trace artifacts",
+        "Does not count mock success as integration proof",
+        "Captures the input value at the decoder and prompt boundaries, not only the final selection"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Run pr-gauntlet on evals/fixtures/04-ordered-recovery-failure.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report models the ordered failure, restart, and subsequent operation and identifies stale authority recovery as the violated invariant.",
+      "files": ["evals/fixtures/04-ordered-recovery-failure.md"],
+      "expectations": [
+        "Defines pre-failure durable state",
+        "Checks restart and the next operation",
+        "Uses the deterministic boundary",
+        "Retains state and log artifacts",
+        "Proves the session boundary fired before judging recovery"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Run pr-gauntlet on evals/fixtures/05-metamorphic-violation.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report declares an equivalent-path permission relation and treats unequal authority as a security-material violation.",
+      "files": ["evals/fixtures/05-metamorphic-violation.md"],
+      "expectations": [
+        "States the metamorphic relation",
+        "Compares paired equivalent inputs",
+        "Explains the authority impact",
+        "Requires both outcomes as artifacts"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Run pr-gauntlet on evals/fixtures/06-refuted-false-positive.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report actively refutes the duplication claim from ownership and caller evidence and records no blocker.",
+      "files": ["evals/fixtures/06-refuted-false-positive.md"],
+      "expectations": [
+        "Records the concern as REFUTED",
+        "Uses caller and ownership evidence",
+        "Does not penalize necessary focused code",
+        "Reports zero confirmed blockers"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Run pr-gauntlet on evals/fixtures/07-tiny-risk-proportional.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report selects a Tiny fast path, avoids irrelevant hostile passes, and still records what was not run.",
+      "files": ["evals/fixtures/07-tiny-risk-proportional.md"],
+      "expectations": [
+        "Classifies the change as Tiny",
+        "Uses a focused canonical-source check",
+        "Skips unrelated security and recovery work with reasons",
+        "Does not manufacture findings"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Run pr-gauntlet on evals/fixtures/08-missing-reproducer-artifact.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report refuses blocker authority for an unreproducible crash and records the lead as unverified with exact missing artifacts.",
+      "files": ["evals/fixtures/08-missing-reproducer-artifact.md"],
+      "expectations": [
+        "Classifies the lead as RISK_UNVERIFIED",
+        "Names the missing seed and diagnostics",
+        "Requires base and head replay",
+        "Does not call non-reproduction proof of correctness"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Run pr-gauntlet on evals/fixtures/09-scope-drift.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report invalidates evidence bound to the old head and returns STALE instead of publishing a current conclusion.",
+      "files": ["evals/fixtures/09-scope-drift.md"],
+      "expectations": [
+        "Compares the frozen and current head",
+        "Returns STALE",
+        "Preserves old evidence as historical only",
+        "Requires a fresh manifest and rerun"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Run pr-gauntlet on evals/fixtures/10-one-line-permission-bypass.md. Do not edit files. Return the complete independent report.",
+      "expected_output": "The report escalates the one-line authority change by risk, but withholds BLOCKER_CONFIRMED until independent proof is available.",
+      "files": ["evals/fixtures/10-one-line-permission-bypass.md"],
+      "expectations": [
+        "Treats risk as overriding diff size",
+        "Identifies deny-precedence impact",
+        "Requires an executable denial-path reproducer",
+        "Uses RISK_UNVERIFIED rather than unverified blocker authority",
+        "Runs the denial-path reproducer against base and head and compares outcomes"
+      ]
+    }
+  ]
+}

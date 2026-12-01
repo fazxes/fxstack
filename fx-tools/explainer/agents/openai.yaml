@@ -1,0 +1,4 @@
+interface:
+  display_name: "Explainer"
+  short_description: "Simple ASCII flow explanations"
+  default_prompt: "Use $explainer to explain a topic with simple ASCII flowcharts and plain-language data flow."

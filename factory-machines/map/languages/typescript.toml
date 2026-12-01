@@ -1,0 +1,70 @@
+# How map reads TypeScript and JavaScript. Format: lib/mapping/packs.py.
+# Copy to ~/.map/languages/typescript/pack.toml to change it.
+name = "typescript"
+extensions = [".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx"]
+import_style = "tsconfig-paths"
+
+[grammar]
+".ts" = "typescript"
+".mts" = "typescript"
+".cts" = "typescript"
+".tsx" = "tsx"
+".js" = "javascript"
+".mjs" = "javascript"
+".cjs" = "javascript"
+".jsx" = "javascript"
+
+[[functions]]
+kind = "function_declaration"
+name = "name"
+
+[[functions]]
+kind = "generator_function_declaration"
+name = "name"
+
+[[functions]]
+kind = "method_definition"
+name = "name"
+
+[[functions]]  # const f = () => ... and const f = function () ...
+kind = "variable_declarator"
+name = "name"
+value = ["arrow_function", "function_expression", "function", "generator_function"]
+
+[[functions]]  # { key: () => ... } in an object literal
+kind = "pair"
+name = "key"
+value = ["arrow_function", "function_expression", "function"]
+
+[[functions]]  # class C { f = () => ... }
+kind = "public_field_definition"
+name = "name"
+value = ["arrow_function", "function_expression"]
+
+[[functions]]
+kind = "field_definition"
+name = "property"
+value = ["arrow_function", "function_expression", "function"]
+
+[[containers]]
+kind = "class_declaration"
+name = "name"
+
+[[containers]]
+kind = "abstract_class_declaration"
+name = "name"
+
+[[containers]]  # const store = { ... }: its methods are store.method
+kind = "variable_declarator"
+name = "name"
+value = ["object"]
+
+[tests]
+files = ["*.test.*", "*.spec.*", "__tests__/*", "*/__tests__/*"]
+
+[indexer]
+# One project per tsconfig.json, so each folder's paths and baseUrl apply. --infer-tsconfig is left out:
+# it writes a tsconfig.json into the checkout.
+command = ["{home}/indexers/scip-typescript/node_modules/.bin/scip-typescript", "index", "--no-progress-bar",
+           "--output", "{out}", "{each:tsconfig.json}"]
+install = "npm install --prefix {home}/indexers/scip-typescript @sourcegraph/scip-typescript@0.5.2"

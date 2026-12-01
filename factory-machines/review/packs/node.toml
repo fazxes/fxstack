@@ -1,0 +1,36 @@
+# JavaScript and TypeScript. Used when the repo has package.json or the change touches a .js or .ts file.
+name = "node"
+detect = ["package.json"]
+extensions = [".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"]
+comment = "//"
+test_paths = '(^|/)(tests?|__tests__)/|\.(test|spec)\.[cm]?[jt]sx?$'
+test_line = '^\s*(it|test|describe)\('
+def = '^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^\s*(?:export\s+)?(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>|^\s*(?:export\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)|^\s*(?:export\s+)?(?:interface|type|enum)\s+([A-Za-z_$][\w$]*)'
+pub = '^\s*export\s+(?:default\s+)?(?:async\s+)?(?:function|const|let|class|interface|type|enum)\s*\*?\s*([A-Za-z_$][\w$]*)'
+import = '''^\s*import\s.*?from\s+['"]([^'"]+)['"]|require\(['"]([^'"]+)['"]\)'''
+bool_param = '\(([^)]*:\s*boolean\b)'
+debug_print = 'console\.(log|debug)\(|\bdebugger\b'
+sleep = 'setTimeout\(|\bsleep\('
+skip_test = '\b(it|test|describe)\.skip\(|\bx(it|describe)\('
+skipped = '(\d+) skip'
+passed = '(\d+) pass'
+
+[[command]]
+role = "build"
+run = "npm run build"
+mentions = { files = ["package.json"], text = '"build"' }
+
+[[command]]
+role = "lint"
+run = "npm run lint"
+mentions = { files = ["package.json"], text = '"lint"' }
+
+[[command]]
+role = "typecheck"
+run = "npx tsc --noEmit"
+exists = ["tsconfig.json"]
+
+[[command]]
+role = "test"
+run = "npm test"
+mentions = { files = ["package.json"], text = '"test"' }

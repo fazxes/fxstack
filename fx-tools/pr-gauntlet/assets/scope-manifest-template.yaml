@@ -1,0 +1,10 @@
+schema_version: 1
+mode: branch
+repo_root: ""
+remote_identity: "https://github.com/vercel-labs/fx.git"
+branch: ""
+base_sha: ""
+head_sha: ""
+merge_base_sha: ""
+diff_sha256: ""
+dirty_state: "clean"

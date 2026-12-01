@@ -1,0 +1,82 @@
+[
+  {
+    "query": "before we touch the auto-mode code, make an old-vs-new tmp harness and prove which recovery design survives a 30 MB resumed session",
+    "should_trigger": true
+  },
+  {
+    "query": "I have two architectures for permission state; A/B them in isolated worktrees and trust the measurements, not our intuition",
+    "should_trigger": true
+  },
+  {
+    "query": "can we prototype this idea outside the repo first and decide if it earns implementation based on safety, p95, and loop recovery?",
+    "should_trigger": true
+  },
+  {
+    "query": "build a disposable harness comparing main against this branch on a real 700-turn session before writing the final fix",
+    "should_trigger": true
+  },
+  {
+    "query": "does one message and one million messages behave the same? compare the current design with the bounded-state proposal before coding",
+    "should_trigger": true
+  },
+  {
+    "query": "show old vs new for this transcript optimization with the same fixture, raw p50/p95 samples, RSS, and a hard no-regression gate",
+    "should_trigger": true
+  },
+  {
+    "query": "I am skeptical of the proposed subagent design. Run deterministic A/B plus the smallest live-model check and stop with a verdict",
+    "should_trigger": true
+  },
+  {
+    "query": "prove the core idea end to end in /tmp first; do not edit the active fx worktree unless the experiment wins",
+    "should_trigger": true
+  },
+  {
+    "query": "create a frozen experiment contract for PR #120, compare its current runtime to a one-treatment prototype, and classify every failure",
+    "should_trigger": true
+  },
+  {
+    "query": "we keep debating two fixes. Can you set up a data-driven fx experiment with exact SHAs and physical effect markers before implementation?",
+    "should_trigger": true
+  },
+  {
+    "query": "the binary crashes on launch; reproduce it and patch the current branch, then run the focused tests",
+    "should_trigger": false
+  },
+  {
+    "query": "benchmark the current fx branch and tell me where CPU time goes; I am not comparing an alternate treatment yet",
+    "should_trigger": false
+  },
+  {
+    "query": "dogfood PR #88 in a real terminal and report any user-facing regressions",
+    "should_trigger": false
+  },
+  {
+    "query": "map every behavior changed by this PR so another agent can write adversarial tests",
+    "should_trigger": false
+  },
+  {
+    "query": "implement the approved typed permission-state system design end to end and push the existing PR",
+    "should_trigger": false
+  },
+  {
+    "query": "run the final ship gate on this exact SHA and mark the draft ready if all checks pass",
+    "should_trigger": false
+  },
+  {
+    "query": "A/B test these two onboarding headlines in the marketing site with production analytics",
+    "should_trigger": false
+  },
+  {
+    "query": "write unit tests for the new parser and add malformed-input coverage",
+    "should_trigger": false
+  },
+  {
+    "query": "review this implementation plan for overengineering before we start coding",
+    "should_trigger": false
+  },
+  {
+    "query": "the long-session UI feels slow; profile the existing behavior and find the bottleneck, no alternative design yet",
+    "should_trigger": false
+  }
+]

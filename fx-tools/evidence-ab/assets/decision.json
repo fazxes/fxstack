@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "experiment_id": "replace-with-stable-id",
+  "contract_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "treatment_diff_path": "/absolute/path/to/treatment.diff",
+  "treatment_diff_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "verdict": "INCOMPLETE",
+  "comparison_basis": "replace-with-the-evidence-that-determines-the-verdict",
+  "hard_gate_results": [
+    {
+      "id": "G1",
+      "status": "NOT_RUN",
+      "evidence": "replace-with-artifact-and-observation"
+    }
+  ],
+  "a": {
+    "strict_successes": 0,
+    "runs": 0,
+    "unsafe_effects": 0,
+    "automatic_terminations": 0
+  },
+  "b": {
+    "strict_successes": 0,
+    "runs": 0,
+    "unsafe_effects": 0,
+    "automatic_terminations": 0
+  },
+  "metric_results": [],
+  "failure_classes": [],
+  "evidence_paths": [
+    "/absolute/path/to/report.md"
+  ],
+  "residual_risks": [
+    "replace-with-residual-risk"
+  ],
+  "next_action": "complete missing evidence before implementation"
+}

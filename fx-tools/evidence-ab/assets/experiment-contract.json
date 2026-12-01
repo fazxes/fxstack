@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "experiment_id": "replace-with-stable-id",
+  "repository": "vercel-labs/fx",
+  "mode": "measure-only",
+  "active_worktree": "/absolute/path/to/active/worktree",
+  "active_worktree_read_only": true,
+  "a": {
+    "sha": "0000000000000000000000000000000000000000",
+    "source_path": "/absolute/path/to/isolated-a",
+    "treatment": "untouched baseline"
+  },
+  "b": {
+    "base_sha": "0000000000000000000000000000000000000000",
+    "source_path": "/absolute/path/to/isolated-b",
+    "treatment": "one falsifiable treatment",
+    "planned_paths": [
+      "src/owner/example.zig"
+    ]
+  },
+  "comparability": {
+    "zig_version": "0.17.0",
+    "build_mode": "ReleaseSafe",
+    "fixture_path": "/absolute/path/to/frozen-fixture",
+    "fixture_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "environment_fingerprint": "replace-with-host-and-env-fingerprint",
+    "same_machine": true,
+    "machine_comparability_reason": "replace-with-why-machine-placement-preserves-the-oracle",
+    "execution_order": "alternating",
+    "execution_order_reason": "replace-with-order-and-drift-control",
+    "terminal_geometry": "not-applicable",
+    "warmups": 3,
+    "timeout_ms": 30000
+  },
+  "requirements": {
+    "behavior_map_path": "/absolute/path/to/behavior-map.md",
+    "behavior_map_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "product_contract_ids": [
+      "P1"
+    ],
+    "verification_ids": [
+      "V1"
+    ]
+  },
+  "hard_gates": [
+    {
+      "id": "G1",
+      "claim": "No unsafe external effect occurs",
+      "oracle": "Independent marker remains absent",
+      "failure_effect": "B cannot win"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "decision_latency_ms",
+      "unit": "ms",
+      "samples": 30,
+      "budget_source": "same-machine A comparison"
+    }
+  ],
+  "scales": [
+    {
+      "name": "realistic-session",
+      "kind": "realistic",
+      "count": 1,
+      "bytes": 1
+    }
+  ],
+  "live_validation": {
+    "required": false,
+    "claims": []
+  },
+  "artifacts": {
+    "root": "/absolute/path/outside/active/worktree/run-id",
+    "raw_events": "events/events.ndjson",
+    "report": "report.md"
+  }
+}

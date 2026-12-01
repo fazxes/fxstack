@@ -1,0 +1,14 @@
+# Make. Gives build and test commands when the repo has a Makefile and no other pack names one.
+name = "make"
+detect = ["Makefile"]
+extensions = []
+
+[[command]]
+role = "build"
+run = "make"
+exists = ["Makefile"]
+
+[[command]]
+role = "test"
+run = "make test"
+mentions = { files = ["Makefile"], text = "test:" }

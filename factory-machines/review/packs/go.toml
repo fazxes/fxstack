@@ -1,0 +1,36 @@
+# Go. Used when the repo has go.mod or the change touches a .go file.
+name = "go"
+detect = ["go.mod"]
+extensions = [".go"]
+comment = "//"
+test_paths = '_test\.go$'
+test_line = '^func\s+Test'
+def = '^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)|^type\s+([A-Za-z_]\w*)'
+pub = '^func\s+(?:\([^)]*\)\s*)?([A-Z]\w*)|^type\s+([A-Z]\w*)'
+import = '^\s*(?:import\s+)?(?:\w+\s+)?"([^"]+)"$'
+bool_param = '^func\s.*\b\w+\s+bool\b.*\{'
+debug_print = '\bfmt\.Print(ln|f)?\(|\bprintln\('
+sleep = '\btime\.Sleep\('
+skip_test = '\bt\.Skip(Now|f)?\('
+skipped = '--- SKIP'
+passed = '--- PASS'
+
+[[command]]
+role = "build"
+run = "go build ./..."
+exists = ["go.mod"]
+
+[[command]]
+role = "format"
+run = 'test -z "$(gofmt -l .)"'
+exists = ["go.mod"]
+
+[[command]]
+role = "lint"
+run = "go vet ./..."
+exists = ["go.mod"]
+
+[[command]]
+role = "test"
+run = "go test ./..."
+exists = ["go.mod"]

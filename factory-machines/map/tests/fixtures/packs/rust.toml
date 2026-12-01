@@ -1,0 +1,38 @@
+# A Rust pack for the tests (what `map lang new` plus edits produce).
+name = "rust"
+grammar = "rust"
+extensions = [".rs"]
+import_style = ""
+
+[[functions]]
+kind = "function_item"
+name = "name"
+
+[[functions]]  # a trait's method without a body: calls through the trait name it
+kind = "function_signature_item"
+name = "name"
+
+[[containers]]
+kind = "impl_item"
+name = "type"
+decl = false
+
+[[containers]]
+kind = "trait_item"
+name = "name"
+
+[[containers]]
+kind = "struct_item"
+name = "name"
+
+[[containers]]
+kind = "enum_item"
+name = "name"
+
+[[containers]]
+kind = "mod_item"
+name = "name"
+
+[tests]
+attributes = ["#[test]"]
+

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fx Behavior Map"
+  short_description: "Map intent, surfaces, flows, and risks"
+  default_prompt: "Use $behavior-map to map this Fx change into an implementation-independent testing contract."

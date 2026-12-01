@@ -1,0 +1,23 @@
+# A project's profile setup. Every key is optional; profile uses these defaults when one is missing.
+
+# The repos this setup applies to on its own, as owner/name. Elsewhere, choose it with `profile start --with <name>`.
+repos = []
+
+# The fewest timed runs for any item, whatever its percentiles need. Raise it for a noisy or bursty target.
+min_runs = 30
+
+# Untimed runs before warm timing.
+warmups = 3
+
+# The noise probe's largest accepted variation between runs of a fixed workload. Above it, profile stops and asks.
+noise_max = 0.05
+
+# The command that builds what users run, such as an optimized release build. Profile the build users get.
+build = ""
+
+# The project's own benchmarks, used as capture commands when they measure the planned kind:
+# [[benchmarks]]
+# name = "startup"
+# command = "<the command>"
+# kind = "latency"   # one of the kinds in `profile catalog`
+# notes = "what it measures, and how to read it"

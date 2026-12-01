@@ -1,0 +1,7 @@
+{
+  // the alias the app uses
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"], },
+  },
+}

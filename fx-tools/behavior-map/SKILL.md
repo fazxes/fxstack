@@ -1,0 +1,23 @@
+---
+name: behavior-map
+description: "Build an implementation-independent behavior map for a vercel-labs/fx pull request, branch, or proposed change before tests are written. Use when asked to map intended behavior, list the full impact cone and affected surfaces, find shared ownership and risk, or prepare a testing contract for adversarial-tests."
+---
+
+# Behavior map
+
+Write the testing oracle and surface map for one fx change, so later tests check what the change should do, not what the code happens to do. Work only on `vercel-labs/fx`, and read the workspace and checkout `AGENTS.md` and `CONTRIBUTING.md` first. The checkout is read-only: do not write or run tests, change code, judge readiness, commit, or push. Write only the map, outside the checkout.
+
+1. **Freeze identity:** the repo root and origin, the PR or branch, base, head SHA, merge base, the SHA-256 of the merge-base-to-head diff, `origin/main`'s SHA when you checked it, the changed files, and dirty state. Never fetch, reset, stash, or clean while mapping. A map for an old head is stale.
+2. **Classify requirements before you read the code deeply.** Sources, in order: the user, the PR text and its issue, a design or plan, then the public behavior and docs the change must keep. Cite each, mark inference as inference, and keep both sides of a conflict. Split them into atomic rows:
+   - `P#` product contract: behavior with an independent source. Only `P#` rows set expected results.
+   - `V#` verification mandate: work that was asked for, such as profiling, p95, soak time, or a 50k-line run.
+   - `X#` exploratory boundary: a limit or behavior seen only in the code. Its result is `OBSERVE`, and it fails nothing unless it breaks a `P#`.
+
+   A source that sets an outcome and its proof gets linked `P#` and `V#` rows. If no independent intent exists, stop and ask the user for 3 to 5 behavior bullets.
+3. **Trace the impact cone:** the whole diff, changed files, callers, callees, nearby tests, and contracts, from input through routing, owner, state change, consumers, output, saved state and resume, and cancel and error cleanup. Search with `rg`; important code is not always `pub`. Sort surfaces into direct, compatibility (unchanged callers that must keep working, including every consumer of a changed shared helper), and confirmed out of scope. UI code draws state but does not own it, so trace state to its runtime. List every changed path in the artifact ledger as `product`, `test`, `harness`, `benchmark`, `docs`, or `other`.
+4. **Inventory each surface:** class, trigger, owner, lifetime, inputs, outputs, state, callers, consumers, failure and cleanup paths, and its `P#` claims. Agreement with the code is exactly `YES`, `NO`, `UNKNOWN`, or `MIXED` with each claim listed (`MIXED: P2=YES; P7=UNKNOWN`). Every `NO` goes to discrepancies; an unknown stays an open question.
+5. **Flag risk on product surfaces only**, never on tests, harnesses, benchmarks, or docs: always `correctness`, plus each of `scale-performance`, `memory-lifecycle`, `concurrency-race`, `persistence-resume`, `external-io-process`, `security-input`, and `terminal-rendering` that fits, with a reason.
+6. **Draw the actor, data, and lifecycle graph** as small as it can be. Label each edge with its actor, owner, lifetime, and `P#` claims. An edge where two actors drive the same state gets `concurrency-race`. Never invent a lock, queue, or last-write-wins rule.
+7. **Write the downstream tables:** for each `P#`, an invariant, a realistic sequence, a failure path, and pass or fail authority; for each `V#`, the required evidence; for each `X#`, the probe and what to record. Consider long sessions, cancel and reopen, resume, resize, malformed input, and recovery. Never guess budgets, limits, or retention.
+8. **Sort open questions** into `BLOCKS_ORACLE`, `EXPLORATORY`, and `POLISH`. Order the work as `E0` (correctness, safety, data loss, deadlock, contract discrepancy), `E1` (scale, memory, lifecycle, compatibility), and `E2` (edges and polish).
+9. **Write and validate the map.** Use the user's path, or `mktemp -d` with `<pr-or-branch>-behavior-map.md`. Fill `assets/behavior-map-template.md`: replace every token, keep every heading, and write `NONE`, `UNKNOWN`, or `NOT_APPLICABLE` where evidence is missing. Run `python3 <skill-dir>/scripts/validate_behavior_map.py <map-path> --changed-files <newline-delimited-diff-paths>` until it passes. The suggested mode is `tests-only`; use `test-and-fix` only when the user allowed repairs, and never invent another mode. Report the absolute path and its SHA-256, which never goes inside the file, and stop before any testing.

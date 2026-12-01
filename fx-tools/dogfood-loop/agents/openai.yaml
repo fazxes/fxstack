@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dogfood loop"
+  short_description: "Looped Fx dogfood harness"
+  default_prompt: "Use $dogfood-loop to run a recorded Fx dogfood loop against the current branch."

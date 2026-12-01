@@ -1,0 +1,163 @@
+# The questions a decision goes through, asked in this order, one group at a time. Fields: lib/deciding/questions.py.
+# A verdict says which way the answer points: ok, too_much, not_enough, wrong, or ask (a choice only the person can
+# make). The script turns the verdicts into the ruling.
+
+[[question]]
+id = "P1"
+group = "Problem"
+ask = "Right problem. Is the decision aimed at what the person asked for, from the user's side? Quote where it was asked, and say what the user sees today."
+verdicts = ["ok", "wrong"]
+any_of = ["quote", "cite"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "P2"
+group = "Problem"
+ask = "Cause, not symptom. Does the decision act where the cause is, not where the symptom shows? Cite the cause and the line the decision changes. A fix at the symptom is wrong unless the cause can't be reached, and then it must say why."
+verdicts = ["ok", "not_enough", "wrong"]
+any_of = ["cite", "run"]
+applies = ["fix", "change", "performance"]
+
+[[question]]
+id = "P3"
+group = "Problem"
+ask = "Needed at all. Could the need go away instead: remove what fails, use what already exists, or not do it? Answer the person's own question: do we need this?"
+verdicts = ["ok", "too_much", "wrong"]
+any_of = ["cite", "search", "quote"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "E1"
+group = "Enough"
+ask = "Covers every requirement. Does the proposed option cover every requirement on the list? The script answers this from the options."
+script = true
+verdicts = ["ok", "not_enough"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "E2"
+group = "Enough"
+ask = "Every place with the same cause. Search for the other places the same cause or pattern lives: callers, sibling functions, other entry points, the change's own other hunks. Does the decision reach every one? A different problem you find there goes on the options' separate list, not here."
+verdicts = ["ok", "not_enough"]
+any_of = ["search"]
+applies = ["fix", "change", "refactor", "performance"]
+
+[[question]]
+id = "E3"
+group = "Enough"
+ask = "What still fails tomorrow. If this ships and the user tries again tomorrow, what is the first thing from the problem they reported that still fails? Count every input and order of events the changed path sees, and data the bug already saved. A different problem goes on the separate list."
+verdicts = ["ok", "not_enough"]
+any_of = ["cite", "run", "quote"]
+applies = ["fix", "feature", "change", "performance"]
+
+[[question]]
+id = "E4"
+group = "Enough"
+ask = "Failures handled. For each way the changed path can fail (slow, down, bad input, cancelled, killed), what does the user see and what can they do next? A failure that hangs, crashes, or vanishes silently is not handled."
+verdicts = ["ok", "not_enough"]
+any_of = ["cite", "run"]
+applies = ["fix", "feature", "change", "performance"]
+
+[[question]]
+id = "T1"
+group = "Too much"
+ask = "Every addition serves a requirement. Is every piece the proposed option adds tied to a requirement? The script answers this from the options."
+script = true
+verdicts = ["ok", "too_much"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "T2"
+group = "Too much"
+ask = "One use, one shape. Is there a new abstraction, layer, module, interface, or general engine with one caller, or one use built as if it were many? Cite it."
+verdicts = ["ok", "too_much"]
+any_of = ["cite", "search"]
+applies = ["fix", "feature", "change", "refactor", "performance"]
+
+[[question]]
+id = "T3"
+group = "Too much"
+ask = "Built ahead of need. Does it build for a need nobody has asked for yet: settings, flags, plugins, extra providers, future cases, a model or test campaign the change doesn't need?"
+verdicts = ["ok", "too_much"]
+any_of = ["cite", "quote"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "T4"
+group = "Too much"
+ask = "Moving parts. List each new thread, task, lock, cache, index, queue, retry, timer, file, process, or dependency. For each, how would it work without it? Keep only the ones a stated failure needs."
+verdicts = ["ok", "too_much"]
+any_of = ["cite", "quote"]
+applies = ["fix", "feature", "change", "refactor", "performance"]
+
+[[question]]
+id = "T5"
+group = "Too much"
+ask = "Already exists. Search for code that already does this or something close. Does the decision reuse or extend it, or write a second copy?"
+verdicts = ["ok", "too_much", "wrong"]
+any_of = ["search"]
+applies = ["fix", "feature", "change", "refactor", "performance"]
+
+[[question]]
+id = "T6"
+group = "Too much"
+ask = "One way to do it. Does it leave the old path alive beside the new one, add a second way to do the same thing, or add a transition (a compatibility flag, a migration phase, a dual write) the change doesn't need? What does it let you delete?"
+verdicts = ["ok", "too_much"]
+any_of = ["cite", "search"]
+applies = ["feature", "change", "refactor", "performance"]
+
+[[question]]
+id = "R1"
+group = "Proper"
+ask = "Proper fix, not an escape hatch. From a production standpoint, does it remove the failure, or hide it: catch and ignore, a flag to turn it off, a sleep, a retry of something not safe to repeat, a limit that stops the use the user needs? Would someone using it in production want this, or be stuck with it?"
+verdicts = ["ok", "wrong"]
+any_of = ["cite", "run"]
+applies = ["fix", "feature", "change", "performance", "process"]
+
+[[question]]
+id = "R2"
+group = "Proper"
+ask = "Limits have reasons. Every new limit, timeout, cap, size, or count has a reason from the code or a measurement, and a real input can't exceed it. Ask the person's question: why not remove the limit?"
+verdicts = ["ok", "too_much", "not_enough", "wrong"]
+any_of = ["cite", "run"]
+applies = ["fix", "feature", "change", "performance"]
+
+[[question]]
+id = "R3"
+group = "Proper"
+ask = "Right owner. Is the change in the module that owns the behavior, with one source of truth, logic separate from effects (I/O, time, threads) at the edges, and no shared function widened for one caller's needs?"
+verdicts = ["ok", "wrong"]
+any_of = ["cite"]
+applies = ["fix", "feature", "change", "refactor", "performance"]
+
+[[question]]
+id = "R4"
+group = "Proper"
+ask = "Cost. What does it cost in memory, latency, startup, size, requests, or upkeep, and what does it save? Give a number from the code or a run, or say what to measure. A cost with no measured need behind it is wrong."
+verdicts = ["ok", "too_much", "wrong"]
+any_of = ["cite", "run", "quote"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "X1"
+group = "Decision"
+ask = "The better option. Compare the proposed option with each other option on the list: what each covers, what each adds, what each costs. Is another option better? Say which and why. The verdict says how: too_much when the better option is a smaller version of the decision, not_enough when it covers more of the reported problem, wrong when it is a different approach."
+verdicts = ["ok", "too_much", "not_enough", "wrong"]
+any_of = ["cite", "quote"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
+
+[[question]]
+id = "X2"
+group = "Decision"
+ask = "Proof. What shows the decision works: a run that exercises the change, or the code that makes it certain? A green run that never touches the changed code proves nothing. Name any claim that still needs a model or a spike, for architect."
+verdicts = ["ok", "not_enough"]
+any_of = ["cite", "run"]
+applies = ["fix", "feature", "change", "refactor", "performance"]
+
+[[question]]
+id = "X3"
+group = "Decision"
+ask = "The person's call. Does the right answer rest on a choice only the person can make: speed against simplicity, compatibility, scope, a cost they may accept? Answer ask and say the choice in plain words, with your pick."
+verdicts = ["ok", "ask"]
+any_of = ["cite", "quote"]
+applies = ["fix", "feature", "change", "refactor", "performance", "process"]
