@@ -20,7 +20,7 @@ Paths:
 - A flow change, two good designs, or concurrency: architect, then build, test, ship.
 - A question about the code: map for who calls what, runtime-harness for runtime facts, explainer for how it works; cite `path:line`, change nothing.
 
-Every path starts with map-first and the feature's fx-brain (brain), and delegates to a cheap subagent (delegate). build uses how-to-code, pure-logic, zig, comments, and module; test uses drive-fx and break-it; ship uses ship-gate with test-review, ci, and land, then hands off to the deep review as the workspace says.
+Every path starts with map-first and the feature's fx-brain (brain), and may delegate a mechanical job (delegate). build uses how-to-code, pure-logic, zig, comments, and module; test uses drive-fx and break-it; ship uses ship-gate with test-review, ci, and land, then hands off to the deep review as the workspace says.
 
 When the task touches:
 - the terminal UI: vt-debug; ui-mockup for new designs;
