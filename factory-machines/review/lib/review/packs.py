@@ -8,7 +8,8 @@ import re
 
 from .base import load_toml
 
-PATTERNS = ("test_paths", "test_line", "def", "pub", "import", "bool_param", "debug_print", "sleep", "skip_test", "skipped", "passed")
+PATTERNS = ("test_paths", "test_line", "def", "pub", "import", "bool_param", "debug_print", "sleep", "skip_test", "skipped", "passed",
+            "cached")
 ROLES = ("build", "format", "lint", "typecheck", "test")
 
 
@@ -33,6 +34,26 @@ def count(rx, text: str):
         number = next((g for g in m.groups() if g), None) if m.groups() else None
         total += int(number) if number else 1
     return total
+
+
+def compare_test_counts(pack: dict, head_log: str, base_log: str) -> tuple:
+    """Compares the passed and skipped counts of one test command on the PR and on main: (notes, broke, unclear).
+
+    A step that reused an earlier run (the pack's `cached` pattern) prints no counts, so its tests are missing from
+    that side's totals, and the two totals do not count the same tests. Then no difference is read from them, in
+    either direction: the counts are named as not comparable instead, so a cached step on one side is never a
+    newly skipped test, and a real new skip is never hidden behind it.
+    """
+    counts = {side: (count(pack["passed"], log), count(pack["skipped"], log)) for side, log in (("head", head_log), ("base", base_log))}
+    notes = [f"passed and skipped: PR {counts['head'][0]} and {counts['head'][1]}, main {counts['base'][0]} and {counts['base'][1]}"]
+    cached = {side: count(pack.get("cached"), log) or 0 for side, log in (("head", head_log), ("base", base_log))}
+    if cached["head"] or cached["base"]:
+        notes.append(f"test steps that reused an earlier run, whose tests these totals leave out: PR {cached['head']}, main {cached['base']}")
+        return notes, [], ["the test counts, since some test steps reused an earlier run; run the test command with no reused results on both sides"]
+    broke = []
+    if None not in (counts["head"][1], counts["base"][1]) and counts["head"][1] > counts["base"][1]:
+        broke.append(f"{counts['head'][1] - counts['base'][1]} newly skipped tests")
+    return notes, broke, []
 
 
 def detect(packs: list, root: str, files: list) -> list:

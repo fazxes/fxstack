@@ -14,6 +14,8 @@ sleep = '\btime\.Sleep\('
 skip_test = '\bt\.Skip(Now|f)?\('
 skipped = '--- SKIP'
 passed = '--- PASS'
+# A package whose result was reused prints "(cached)" and none of its tests.
+cached = '\(cached\)'
 
 [[command]]
 role = "build"
@@ -32,5 +34,6 @@ exists = ["go.mod"]
 
 [[command]]
 role = "test"
-run = "go test ./..."
+# -count=1 runs every test, never a cached result.
+run = "go test -count=1 ./..."
 exists = ["go.mod"]

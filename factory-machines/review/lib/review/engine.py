@@ -629,7 +629,7 @@ def _answer_script(run: dict) -> list:
     for q in run["questions"]:
         if not (q.get("script") and q["status"] == OPEN):
             continue
-        broke, before, notes, used = [], [], [], []
+        broke, before, notes, used, unclear = [], [], [], [], []
         for role in q.get("commands", []):
             pair = {r["on"]: r for r in _hard(run) if r["role"] == role and not r.get("confirm")}
             if "head" not in pair:
@@ -650,17 +650,20 @@ def _answer_script(run: dict) -> list:
             elif not ok(head):
                 before.append(role)
             if role == "test" and pack and base:
-                counts = {s: (packs.count(pack["passed"], read_text(r["log"])), packs.count(pack["skipped"], read_text(r["log"])))
-                          for s, r in dict(pair, head=head).items()}
-                notes.append(f"passed and skipped: PR {counts['head'][0]} and {counts['head'][1]}, main {counts['base'][0]} and {counts['base'][1]}")
-                if None not in (counts["head"][1], counts["base"][1]) and counts["head"][1] > counts["base"][1]:
-                    broke.append(f"{counts['head'][1] - counts['base'][1]} newly skipped tests")
-        verdict = "problem" if broke else "fine"
+                count_notes, count_broke, count_unclear = packs.compare_test_counts(pack, read_text(head["log"]), read_text(base["log"]))
+                notes += count_notes
+                broke += count_broke
+                unclear += count_unclear
+        # Counts that cannot be compared are not a pass either: the script cannot tell, so it says so.
+        verdict = "problem" if broke or unclear else "fine"
         reason = "; ".join(notes) + "." + (f" The PR breaks: {', '.join(broke)}." if broke else "") + \
+            (f" Cannot be compared: {', '.join(unclear)}." if unclear else "") + \
             (f" Already failing on main too, so not the PR's: {', '.join(before)}." if before else "")
         answer = {"verdict": verdict, "reason": reason, "runs": used, "by": "script"}
         if broke:
             answer["fix"] = f"Make {', '.join(broke)} pass on the PR as on main; the logs are {', '.join(used)}."
+        elif unclear:
+            answer["fix"] = f"Run the test command again on both sides with no reused results, and compare; the logs are {', '.join(used)}."
         q.update(status=verdict, answer=answer, answered=now_iso())
         lines.append(f"  {q['id']} {verdict} (answered by the script): {reason}")
     return lines
