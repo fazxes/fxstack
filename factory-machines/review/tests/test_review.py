@@ -514,7 +514,7 @@ class SmallFactTests(Home):
         root = os.path.join(self.tmp, "z")
         write(root, {"build.zig": "// build\n", "scripts/tool.py": "print(1)\n"})
         active = packs.detect(packs.load_all(MACHINE_DIR), root, ["scripts/tool.py"])  # the change touches Python only
-        self.assertEqual(packs.commands(active, root)["test"], "zig build test --summary all")
+        self.assertIn("zig build test --summary all", packs.commands(active, root)["test"])
         bare = os.path.join(self.tmp, "p")
         write(bare, {"tool.py": "print(1)\n"})  # no marker at all: the touched language is all there is
         self.assertEqual(packs.commands(packs.detect(packs.load_all(MACHINE_DIR), bare, ["tool.py"]), bare)["test"],
@@ -1287,6 +1287,109 @@ class FactListTests(Home):
         change = facts.Change(repo, base, head, repo, repo, {"title": "", "body": "", "commits": []},
                               packs.detect(packs.load_all(MACHINE_DIR), repo, ["calc.py"]))
         self.assertEqual(facts.nearby_tests(change), ["tests/test_calc.py"])
+
+
+# The Build Summary and run steps of `zig build test --summary all` in the review of vercel-labs/fx#4912: the PR ran
+# every test step, and main ran six of them from an earlier run, so its totals left 135 passed and 3 skipped out.
+ZIG_PR_LOG = """Build Summary: 24/28 steps succeeded (3 failed); 20803/20878 tests passed (62 skipped, 12 failed, 1 crashed)
++- run test 20118 pass, 46 skip, 4 fail, 1 crash (20169 total); 2 leaks
++- run test 248 pass, 13 skip, 4 fail (265 total); 3 leaks
++- run test 302 pass, 4 fail (306 total); 3 leaks
++- run test 1 pass (1 total) 8ms MaxRSS:7M
++- run test 11 pass (11 total) 5ms MaxRSS:7M
++- run test 1 pass (1 total) 5ms MaxRSS:7M
++- run test 116 pass, 3 skip (119 total) 26s MaxRSS:11M
++- run test 4 pass (4 total) 1s MaxRSS:11M
++- run test 2 pass (2 total) 37ms MaxRSS:10M
+"""
+ZIG_MAIN_CACHED_LOG = """Build Summary: 24/28 steps succeeded (3 failed); 20668/20740 tests passed (59 skipped, 12 failed, 1 crashed)
++- run test 20118 pass, 46 skip, 4 fail, 1 crash (20169 total); 2 leaks
++- run test 248 pass, 13 skip, 4 fail (265 total); 3 leaks
++- run test 302 pass, 4 fail (306 total); 3 leaks
++- run test cached
++- run test cached
++- run test cached
++- run test cached
++- run test cached
++- run test cached
+"""
+
+
+def zig_pack() -> dict:
+    return next(p for p in packs.load_all(MACHINE_DIR) if p["name"] == "zig")
+
+
+class TestCountTests(unittest.TestCase):
+    def test_a_step_main_ran_from_cache_is_not_a_newly_skipped_test(self):
+        notes, broke, unclear = packs.compare_test_counts(zig_pack(), ZIG_PR_LOG, ZIG_MAIN_CACHED_LOG)
+        self.assertEqual(broke, [])  # the 3 skips main's cached step hid are not the PR's
+        self.assertTrue(unclear)     # nor a pass: the totals do not count the same tests
+        self.assertIn("PR 0, main 6", notes[-1])
+
+    def test_a_real_newly_skipped_test_is_still_found(self):
+        main = ZIG_PR_LOG.replace("116 pass, 3 skip (119 total)", "117 pass, 2 skip (119 total)").replace(
+            "20803/20878 tests passed (62 skipped", "20804/20878 tests passed (61 skipped")
+        notes, broke, unclear = packs.compare_test_counts(zig_pack(), ZIG_PR_LOG, main)
+        self.assertEqual(broke, ["1 newly skipped tests"])
+        self.assertEqual(unclear, [])
+
+    def test_a_cached_step_never_hides_a_real_new_skip(self):
+        # The PR skips one more test, and main ran a step from cache: the script cannot tell, so it does not pass.
+        pr = ZIG_PR_LOG.replace("(62 skipped", "(63 skipped")
+        notes, broke, unclear = packs.compare_test_counts(zig_pack(), pr, ZIG_MAIN_CACHED_LOG)
+        self.assertTrue(unclear)
+
+    def answer_2b(self, head_log: str, base_log: str) -> dict:
+        tmp = tempfile.mkdtemp(prefix="review-2b-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        records = []
+        for n, (side, text) in enumerate((("head", head_log), ("base", base_log)), 1):
+            log = os.path.join(tmp, f"r{n}.log")
+            with open(log, "w") as handle:
+                handle.write(text)
+            records.append({"id": n, "q": engine.HARD, "role": "test", "on": side, "state": "done", "exit": 1,
+                            "cmd": "zig build test --summary all", "seconds": 1, "log": log})
+        run = {"records": records, "count_pack": "zig",
+               "questions": [{"id": "2b", "script": True, "status": engine.OPEN, "commands": ["test"]}]}
+        engine._answer_script(run)
+        return run["questions"][0]
+
+    def test_the_review_reports_counts_it_cannot_compare_and_no_newly_skipped_test(self):
+        q = self.answer_2b(ZIG_PR_LOG, ZIG_MAIN_CACHED_LOG)
+        self.assertEqual(q["status"], "problem")
+        self.assertNotIn("newly skipped", q["answer"]["reason"])
+        self.assertIn("Cannot be compared", q["answer"]["reason"])
+
+    def test_the_review_still_fails_a_real_newly_skipped_test(self):
+        main = ZIG_PR_LOG.replace("(62 skipped", "(61 skipped")
+        q = self.answer_2b(ZIG_PR_LOG, main)
+        self.assertEqual(q["status"], "problem")
+        self.assertIn("1 newly skipped tests", q["answer"]["reason"])
+
+    def test_the_review_passes_equal_counts(self):
+        self.assertEqual(self.answer_2b(ZIG_PR_LOG, ZIG_PR_LOG)["status"], "fine")
+
+    @unittest.skipUnless(shutil.which("zig"), "needs zig")
+    def test_the_zig_test_command_runs_every_step_again(self):
+        # Run twice in one checkout, as the review's own runs share a worktree: the second run reuses nothing.
+        root = tempfile.mkdtemp(prefix="review-zig-")
+        self.addCleanup(shutil.rmtree, root, True)
+        with open(os.path.join(root, "build.zig"), "w") as handle:
+            handle.write("const std = @import(\"std\");\npub fn build(b: *std.Build) void {\n"
+                         "    const tests = b.addTest(.{ .root_module = b.createModule(.{ .root_source_file = b.path(\"t.zig\"),"
+                         " .target = b.graph.host }) });\n"
+                         "    b.step(\"test\", \"\").dependOn(&b.addRunArtifact(tests).step);\n}\n")
+        with open(os.path.join(root, "t.zig"), "w") as handle:
+            handle.write("test \"one\" {}\ntest \"two\" { return error.SkipZigTest; }\n")
+        command = packs.commands([zig_pack()], root)["test"]
+        logs = []
+        for _ in range(2):
+            out = subprocess.run(command, shell=True, cwd=root, capture_output=True, text=True, timeout=600)
+            logs.append(out.stdout + out.stderr)
+        pack = zig_pack()
+        self.assertEqual([packs.count(pack["cached"], log) for log in logs], [0, 0], logs[1])
+        self.assertEqual([packs.count(pack["skipped"], log) for log in logs], [1, 1], logs[1])
+        self.assertFalse(os.path.isdir(os.path.join(root, ".zig-cache")))  # nothing was cached in the checkout
 
 
 class StoreTests(unittest.TestCase):
