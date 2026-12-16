@@ -4,7 +4,7 @@ Rules for agents changing fxstack itself. To run a skill or a machine, read its 
 
 ## The fx skills
 
-The fx skills are plain skills in `factory-machines/`: `factory`, which routes each task, and `architect`, `build`, `debug`, `root-cause`, `test`, `test-review`, `ship`, `ship-gate`, `ci`, `map-first`, `how-to-code`, `module`, `pure-logic`, `comments`, `drive-fx`, `break-it`, `vt-debug`, `threat`, `fuzz`, `stress`, `statechart`, `brain`, and `ui-mockup`. They take one task in vercel-labs/fx from the issue to a green pull request, and the machines below are tools they use. `delegate` is a plain skill too, for any repo.
+The fx skills are plain skills in `factory-machines/`: `factory`, which routes each task, and `architect`, `build`, `debug`, `root-cause`, `test`, `test-review`, `ship`, `ship-gate`, `ci`, `map-first`, `how-to-code`, `module`, `pure-logic`, `comments`, `drive-fx`, `break-it`, `vt-debug`, `threat`, `fuzz`, `stress`, `statechart`, `brain`, and `ui-mockup`. They take one task in vercel-labs/fx from the issue to a green pull request, and the machines below are tools they use. `delegate`, `readme-spec`, `technical-spec`, and `first-principles` are plain skills too, for any repo.
 
 - They are written for vercel-labs/fx and name its paths and the rules in its `RULES.md`, so they need no setup of their own. Every fx path a skill names must exist on fx's `main`.
 - They guide the agent: no loop, no state, and no gate. Each installs by copying its folder, and `factory` expects the others beside it. A skill may keep reference files beside its `SKILL.md` for facts too long for it, such as ci's `known-flakes.md`; the skill says when to read each.

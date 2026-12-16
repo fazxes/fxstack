@@ -16,6 +16,9 @@ fxstack/
 │   ├── factory/          the fx skills' front door: SKILL.md, which routes each task, and bin/check, with tests
 │   ├── <fx skill>/       23 more fx skills, each a SKILL.md, a few with reference files: architect, build, debug, test, ship, and the skills they use
 │   ├── delegate/         a plain skill for any repo: a fast model does each step, and the main model checks it
+│   ├── readme-spec/      a plain skill for any repo: the README first, what the user does and sees
+│   ├── technical-spec/   a plain skill for any repo: the contract, rules, edge cases, and done test, after the README
+│   ├── first-principles/ a plain skill for any repo: design from the ground up, then compare with what exists
 │   ├── review/           the review machine, self-contained: SKILL.md, bin/review, areas, good practices, language packs, fault tools, tests
 │   ├── post/             the post machine, self-contained: SKILL.md, bin/post, rules, X formatting, templates, tests
 │   ├── release/          the release machine, self-contained: SKILL.md, bin/release, rules, templates, tests
@@ -47,6 +50,10 @@ The fx skills take one task in vercel-labs/fx from the issue to a green pull req
 `factory/bin/check` reads the change in a checkout and reports what breaks one of fx's rules: a bare `catch {}`, a sleep in a test, a removed assertion, a scratch file, or a TLA+ model that lost a check or did not change with the code it describes, as `tests/tla/README.md` maps it. It needs Node 18 or newer and only reads. The agent fixes each finding or names it in its report.
 
 `delegate` is a plain skill for any repo: a fast model does each step, and the main model writes the instructions and checks the result.
+
+`readme-spec` and `technical-spec` are plain skills for any repo, used in that order for a new feature. `readme-spec` writes the README first: what the user does and sees, with real examples. `technical-spec` turns it into what a model builds from: the interface, the rules, the edge cases, the size limit, and the done test, not the steps.
+
+`first-principles` is a plain skill for any repo: forget the current design, list only the facts that must be true, design the simplest thing that meets them, and then compare it with what exists. The person picks before anything is built.
 
 ## The fx tools
 
