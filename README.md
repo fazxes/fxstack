@@ -14,7 +14,7 @@ Everything here is a skill you download and use: copy its folder into your agent
 fxstack/
 ├── factory-machines/     the fx skills, and the generic machines they use
 │   ├── factory/          the fx skills' front door: SKILL.md, which routes each task, and bin/check, with tests
-│   ├── <fx skill>/       23 more fx skills, each a SKILL.md, a few with reference files: architect, build, debug, test, ship, and the skills they use
+│   ├── <fx skill>/       24 more fx skills, each a SKILL.md, a few with reference files: architect, build, debug, test, ship, and the skills they use
 │   ├── delegate/         a plain skill for any repo: a fast model does each step, and the main model checks it
 │   ├── readme-spec/      a plain skill for any repo: the README first, what the user does and sees
 │   ├── technical-spec/   a plain skill for any repo: the contract, rules, edge cases, and done test, after the README
@@ -46,6 +46,7 @@ The fx skills take one task in vercel-labs/fx from the issue to a green pull req
 | ship, ship-gate, test-review, ci | the check script, the draft pull request, a readiness gate that runs test-review on the real feature while CI runs, CI green on the head commit, and the hand-off to the deep review |
 | brain | fx-brain, the record of what each feature does, why, and how: updated when a feature or fix is ready |
 | ui-mockup | a standalone shell preview of a terminal screen, so the person can pick between designs before anything is built |
+| ui-mockup-motion | an animated shell preview of a terminal flow, with optional video export |
 
 `factory/bin/check` reads the change in a checkout and reports what breaks one of fx's rules: a bare `catch {}`, a sleep in a test, a removed assertion, a scratch file, or a TLA+ model that lost a check or did not change with the code it describes, as `tests/tla/README.md` maps it. It needs Node 18 or newer and only reads. The agent fixes each finding or names it in its report.
 
@@ -234,6 +235,7 @@ python3 factory-machines/decision-maker/tests/mutations.py
 MAP_ENGINE=<engine folder> python3 -m unittest discover -s factory-machines/map/tests
 MAP_ENGINE=<engine folder> python3 factory-machines/map/tests/mutations.py
 node --test factory-machines/factory/tests/check.test.mjs
+python3 -B -m unittest discover -s factory-machines/ui-mockup-motion
 python3 -m unittest discover -s fx-tools/runtime-harness/tests
 python3 fx-tools/behavior-map/scripts/validate_behavior_map.py --self-test
 python3 fx-tools/evidence-ab/scripts/self_test.py

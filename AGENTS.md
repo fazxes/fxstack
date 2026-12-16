@@ -4,7 +4,7 @@ Rules for agents changing fxstack itself. To run a skill or a machine, read its 
 
 ## The fx skills
 
-The fx skills are plain skills in `factory-machines/`: `factory`, which routes each task, and `architect`, `build`, `debug`, `root-cause`, `test`, `test-review`, `ship`, `ship-gate`, `ci`, `map-first`, `how-to-code`, `module`, `pure-logic`, `comments`, `drive-fx`, `break-it`, `vt-debug`, `threat`, `fuzz`, `stress`, `statechart`, `brain`, and `ui-mockup`. They take one task in vercel-labs/fx from the issue to a green pull request, and the machines below are tools they use. `delegate`, `readme-spec`, `technical-spec`, and `first-principles` are plain skills too, for any repo.
+The fx skills are plain skills in `factory-machines/`: `factory`, which routes each task, and `architect`, `build`, `debug`, `root-cause`, `test`, `test-review`, `ship`, `ship-gate`, `ci`, `map-first`, `how-to-code`, `module`, `pure-logic`, `comments`, `drive-fx`, `break-it`, `vt-debug`, `threat`, `fuzz`, `stress`, `statechart`, `brain`, `ui-mockup`, and `ui-mockup-motion`. They take one task in vercel-labs/fx from the issue to a green pull request, and the machines below are tools they use. `delegate`, `readme-spec`, `technical-spec`, and `first-principles` are plain skills too, for any repo.
 
 - They are written for vercel-labs/fx and name its paths and the rules in its `RULES.md`, so they need no setup of their own. Every fx path a skill names must exist on fx's `main`.
 - They guide the agent: no loop, no state, and no gate. Each installs by copying its folder, and `factory` expects the others beside it. A skill may keep reference files beside its `SKILL.md` for facts too long for it, such as ci's `known-flakes.md`; the skill says when to read each.
@@ -13,7 +13,7 @@ The fx skills are plain skills in `factory-machines/`: `factory`, which routes e
 - Two skills must never disagree. When they could, fix the wording. The person's words win, then `RULES.md`, then a skill.
 - `factory` names every skill and machine in `factory-machines/` and every tool in `fx-tools/`, and a test holds that. A new one gets a line in its lists.
 - Their one script is `factory/bin/check`, in JavaScript for Node 18 or newer. It reads the change in a checkout and reports what breaks a rule; it never blocks work or changes the checkout. A check goes there only when a script can decide it from the change alone, with a test it must pass and one it must refuse.
-- The one exception is ui-mockup's two POSIX shell helpers, which make a mockup file from its template and check it.
+- The mockup skills may ship helpers: `ui-mockup` has two POSIX shell helpers, and `ui-mockup-motion` has one Python standard-library helper to create, verify, and optionally export an animated mockup. Neither skill adds a dependency to fx.
 
 ## The fx tools
 

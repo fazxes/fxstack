@@ -23,7 +23,7 @@ Paths:
 Every path starts with map-first and the feature's fx-brain (brain), and may delegate a mechanical job (delegate). build uses how-to-code, pure-logic, zig, comments, and module; test uses drive-fx and break-it; ship uses ship-gate with test-review, ci, and land, then hands off to the deep review as the workspace says.
 
 When the task touches:
-- the terminal UI: vt-debug; ui-mockup for new designs;
+- the terminal UI: vt-debug; ui-mockup for new designs, ui-mockup-motion for animated previews on request;
 - a command, flag, setting, or slash command: fx-cli-shape;
 - untrusted input, secrets, permissions: threat; a decoder of outside bytes: fuzz;
 - a hot path or load: stress; an idea to prove first: evidence-ab;
