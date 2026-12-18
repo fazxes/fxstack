@@ -17,7 +17,7 @@ The fx skills are plain skills in `factory-machines/`: `factory`, which routes e
 
 ## The fx tools
 
-`fx-tools/` holds the other skills we use for fx development: `how-to-work`, `land`, `runtime-harness`, `behavior-map`, `adversarial-tests`, `evidence-ab`, `pr-gauntlet`, `dogfood-loop`, `explainer`, and `rl`.
+`fx-tools/` holds the other skills we use for fx development: `how-to-work`, `land`, `runtime-harness`, `behavior-map`, `adversarial-tests`, `evidence-ab`, `pr-gauntlet`, `dogfood-loop`, `explainer`, `ui-mockup-motion`, and `rl`.
 
 - `factory` names each tool where its job fits, and an agent can also run one by name. The 400-word and one-script rules do not apply.
 - Each tool keeps its scripts and tests beside its `SKILL.md`. Run them after every change, with the commands in the README's Test section.

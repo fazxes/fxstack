@@ -70,6 +70,8 @@ The fx skills take one task in vercel-labs/fx from the issue to a green pull req
 | pr-gauntlet | a hostile review that tries to break a committed branch or pull request; it never fixes code or gives the ship verdict |
 | dogfood-loop | user-like sessions of fx with a real model in tmux, recorded, one finding at a time |
 | explainer | an explanation of how something works: the mental model, the flow in small diagrams, and the traps |
+| ui-mockup-motion | animated terminal mockups with typing and menu transitions, with optional video export |
+| vercel-writing | Vercel's house writing rules and their lint for docs, blog posts, research notes, changelogs, and posts, plus the lessons from fx posts |
 | rl | only when the person asks: the mistakes models made in today's fx sessions, skill fixes each proven by an old-versus-new eval, and new skills the flow is missing |
 
 ## review
@@ -235,6 +237,7 @@ MAP_ENGINE=<engine folder> python3 -m unittest discover -s factory-machines/map/
 MAP_ENGINE=<engine folder> python3 factory-machines/map/tests/mutations.py
 node --test factory-machines/factory/tests/check.test.mjs
 python3 -m unittest discover -s fx-tools/runtime-harness/tests
+python3 -B -m unittest discover -s fx-tools/ui-mockup-motion
 python3 fx-tools/behavior-map/scripts/validate_behavior_map.py --self-test
 python3 fx-tools/evidence-ab/scripts/self_test.py
 python3 -m unittest discover -s fx-tools/rl/tests
