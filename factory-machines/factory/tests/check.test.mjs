@@ -180,6 +180,68 @@ test("bin/check reports fuzz needs in a checkout with tests/fuzz/targets.json", 
   assert.match(out, /Run a short round on it before CI, as the fuzz skill says/);
 });
 
+const proofText = (parts) => ["## Summary", "", "- Fixes a thing.", "", "## Proof", "", ...parts, "", "Linear: FXC-1"].join("\n");
+const goodParts = ["What checks ran:", "", "- CI on abc1234: all pass.", "", "What they cover: the restart path.", "", "**What they don't:** an error result at the exit."];
+const proofFindings = (text) => C.checkPrText(text).map((f) => f.text);
+const runBin = (args, input) => {
+  try {
+    return { status: 0, out: execFileSync("node", [bin, ...args], { encoding: "utf8", input, stdio: "pipe" }) };
+  } catch (e) {
+    return { status: e.status, out: `${e.stdout}${e.stderr}` };
+  }
+};
+
+test("the pr-proof check passes a PR text with its proof", () => {
+  assert.deepEqual(proofFindings(proofText(goodParts)), []);
+  assert.deepEqual(proofFindings(proofText(["- **What checks ran**: CI.", "- What they cover: x.", "- What they don\u2019t: y."])), [], "bold labels, bullets, and a curly apostrophe");
+  assert.deepEqual(proofFindings(proofText(["What they don't: y.", "What checks ran: CI.", "What they cover: x."])), [], "any order");
+});
+
+test("the pr-proof check refuses a PR text with no proof, a missing part, or an empty part", () => {
+  assert.deepEqual(proofFindings("## Summary\n\n- Fixes a thing.\n"), ["no `## Proof` section"]);
+  assert.deepEqual(proofFindings(""), ["no `## Proof` section"]);
+  assert.deepEqual(proofFindings(proofText(goodParts.slice(0, 5))), ["no `What they don't:` part"]);
+  assert.deepEqual(proofFindings(proofText(["What checks ran:", "What they cover: x.", "What they don't: y."])), ["`What checks ran:` is empty"]);
+  assert.deepEqual(proofFindings(proofText(["What checks ran: CI.", "What they cover:", "-", "What they don't: y."])), ["`What they cover:` is empty"], "a bare bullet is empty");
+  const elsewhere = ["## Proof", "", "What checks ran: CI.", "", "## Notes", "", "What they cover: x.", "What they don't: y."].join("\n");
+  assert.deepEqual(proofFindings(elsewhere), ["no `What they cover:` part", "no `What they don't:` part"], "parts under another heading do not count");
+  assert.deepEqual(proofFindings(proofText(["We checked what they cover: x.", "What checks ran: CI.", "What they don't: y."])), ["no `What they cover:` part"], "a label must start its line");
+  assert.ok(C.checkPrText("").every((f) => f.check === "pr-proof" && C.CHECKS[f.check]));
+});
+
+test("bin/check --pr-text reads the PR text from a file or standard input, and exits 1 without its proof", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "check-pr-text-"));
+  const good = path.join(dir, "good.md");
+  const bad = path.join(dir, "bad.md");
+  fs.writeFileSync(good, proofText(goodParts));
+  fs.writeFileSync(bad, "## Summary\n\n- Fixes a thing.\n");
+  assert.deepEqual(runBin(["--pr-text", good]).status, 0);
+  assert.match(runBin(["--pr-text", good]).out, /the PR text has its proof/);
+  assert.equal(runBin(["--pr-text", "-"], proofText(goodParts)).status, 0);
+  const refused = runBin(["--pr-text", bad]);
+  assert.equal(refused.status, 1, refused.out);
+  assert.match(refused.out, /pr-proof at PR text: no `## Proof` section/);
+  assert.match(refused.out, /Every PR should ship with its proof: what checks ran, what they cover, and what they don't\./);
+  assert.equal(runBin(["--pr-text", "-"], "## Summary\n").status, 1);
+  assert.equal(runBin(["--pr-text", path.join(dir, "missing.md")]).status, 2);
+  assert.equal(runBin(["--pr-text"]).status, 2);
+});
+
+test("ship holds the proof rule with the check's labels, and ship-gate and land run the check", () => {
+  const ship = fs.readFileSync(path.join(stackDir, "ship", "SKILL.md"), "utf8");
+  assert.match(ship, /Every PR should ship with its proof: what checks ran, what they cover, and what they don't\./);
+  for (const part of C.PROOF_PARTS) assert.ok(ship.includes(`\`${part}:\``), `ship does not name the \`${part}:\` part`);
+  assert.match(ship, /bin\/check --pr-text/);
+  assert.match(fs.readFileSync(path.join(stackDir, "ship-gate", "SKILL.md"), "utf8"), /bin\/check --pr-text/);
+  const land = path.resolve(stackDir, "..", "fx-tools", "land", "SKILL.md");
+  if (fs.existsSync(land)) {
+    const text = fs.readFileSync(land, "utf8");
+    assert.match(text, /## Proof/, "land writes the proof section");
+    assert.match(text, /bin\/check --pr-text/, "land runs the check");
+    assert.doesNotMatch(text, /no testing section/i, "land must not forbid the proof");
+  }
+});
+
 test("factory names every skill in the stack and every fx tool, so none is left without a route", () => {
   const table = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
   const toolsDir = path.resolve(stackDir, "..", "fx-tools");

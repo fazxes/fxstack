@@ -12,7 +12,7 @@ The fx skills are plain skills in `factory-machines/`: `factory`, which routes e
 - Each instruction has one home. When a second skill needs it, it names the skill that holds it. Cite a rule by its `RULES.md` ID; never copy its text.
 - Two skills must never disagree. When they could, fix the wording. The person's words win, then `RULES.md`, then a skill.
 - `factory` names every skill and machine in `factory-machines/` and every tool in `fx-tools/`, and a test holds that. A new one gets a line in its lists.
-- Their one script is `factory/bin/check`, in JavaScript for Node 18 or newer. It reads the change in a checkout and reports what breaks a rule; it never blocks work or changes the checkout. A check goes there only when a script can decide it from the change alone, with a test it must pass and one it must refuse.
+- Their one script is `factory/bin/check`, in JavaScript for Node 18 or newer. It reads the change in a checkout, or with `--pr-text` a pull request's text, and reports what breaks a rule; it never blocks work or changes the checkout. A check goes there only when a script can decide it from the change or the pull request's text alone, with a test it must pass and one it must refuse.
 - The one exception is ui-mockup's two POSIX shell helpers, which make a mockup file from its template and check it.
 
 ## The fx tools

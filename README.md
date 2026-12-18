@@ -47,7 +47,7 @@ The fx skills take one task in vercel-labs/fx from the issue to a green pull req
 | brain | fx-brain, the record of what each feature does, why, and how: updated when a feature or fix is ready |
 | ui-mockup | a standalone shell preview of a terminal screen, so the person can pick between designs before anything is built |
 
-`factory/bin/check` reads the change in a checkout and reports what breaks one of fx's rules: a bare `catch {}`, a sleep in a test, a removed assertion, a scratch file, or a TLA+ model that lost a check or did not change with the code it describes, as `tests/tla/README.md` maps it. It needs Node 18 or newer and only reads. The agent fixes each finding or names it in its report.
+`factory/bin/check` reads the change in a checkout and reports what breaks one of fx's rules: a bare `catch {}`, a sleep in a test, a removed assertion, a scratch file, or a TLA+ model that lost a check or did not change with the code it describes, as `tests/tla/README.md` maps it. It needs Node 18 or newer and only reads. The agent fixes each finding or names it in its report. With `--pr-text <file>`, or `-` for standard input, it checks a pull request's text instead: a `## Proof` section that says what checks ran, what they cover, and what they don't.
 
 `delegate` is a plain skill for any repo: a fast model does each step, and the main model writes the instructions and checks the result.
 

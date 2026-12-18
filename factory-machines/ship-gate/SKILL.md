@@ -13,10 +13,11 @@ It runs beside CI once the draft PR opens and only reports: it never fixes, comm
    - `node <factory skill folder>/bin/check`; fix or explain each finding in the PR text.
    - `zig fmt --check src/`.
    - The commits and PR text, against the rules and scripts its `AGENTS.md` names.
+   - The PR text's proof: `gh pr view <n> --json body --jq .body | node <factory skill folder>/bin/check --pr-text -`.
    - The real program on the changed path, as drive-fx says, keeping each command and output.
 4. **Report file before any wait:** write what you have; add each result.
 5. **CI last,** read as ci says: every required check passes on the exact head; pending is not a result.
-6. **The verdict:** SHIP only when the finished test-review run passes or a commit fixes its FAILs, CI is green, each check finding is handled, and the program behaved right. Otherwise DO NOT SHIP.
+6. **The verdict:** SHIP only when the finished test-review run passes or a commit fixes its FAILs, CI is green, each check finding is handled, the PR text check passes, and the program behaved right. Otherwise DO NOT SHIP.
 7. **Report to main:** the verdict, each FAIL and check finding with its evidence, the CI result, the test-review runs used, the commands, and the report file, also when asked to stop. The person's questions go to main.
 8. **Main checks it:** it reruns `bin/check`, reads CI and the verdict itself, tells the person, and marks the PR ready only on SHIP for that head. A new commit needs a new gate run, not a new test-review run.
 

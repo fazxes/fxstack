@@ -19,7 +19,14 @@ const CHECKS = {
   "fuzz-unregistered": "A new fuzz test that no entry in tests/fuzz/targets.json uses. Register it, as the fuzz skill says (RULES.md R3.2).",
   "concurrency-added": "New threads, locks, atomics, or signals in Zig code. Run a Thread Sanitizer check on the branch, as the fuzz skill says.",
   "tsan-setup": "The change edits how sanitized builds run. Read or start a Thread Sanitizer run on the branch, as the fuzz skill says.",
+  "pr-proof": "Every PR should ship with its proof: what checks ran, what they cover, and what they don't. Add it under `## Proof` as ship says.",
 };
+
+// The PR text's proof: a `## Proof` section with these parts, in the person's words.
+const PROOF_PARTS = ["What checks ran", "What they cover", "What they don't"];
+const PROOF_HEADING = /^ {0,3}##\s+Proof\s*#*\s*$/i;
+const SECTION_END = /^ {0,3}#{1,2}\s/;
+const BOLD = "(?:\\*\\*|__)?";
 
 const FUZZ_CALL = "std.testing.fuzz(";
 const CONCURRENCY = /std\.Thread|Mutex|RwLock|Condition|Semaphore|ResetEvent|WaitGroup|std\.atomic|@atomic|Io\.Future|Io\.Group|\.async\(|\.concurrent\(|sigaction|posix\.kill|SIG\./;
@@ -299,4 +306,39 @@ function analyze(diffText, newFiles, opts) {
   return found;
 }
 
-module.exports = { CHECKS, analyze, parseDiff, isTestFile, modelAreas, fuzzMap, fuzzSetupGlobs };
+function proofLabel(part) {
+  const words = part.replace(/'/g, "['\u2019]").replace(/ /g, "\\s+");
+  return new RegExp(`^\\s*(?:[-*+]\\s+)?${BOLD}\\s*${words}\\s*(?::${BOLD}|${BOLD}:)\\s*(.*)$`, "i");
+}
+
+function hasText(line) {
+  return /[\p{L}\p{N}]/u.test(line);
+}
+
+// Checks a pull request's text for its proof. Each finding names what is missing.
+function checkPrText(prText) {
+  const lines = prText.replace(/\r\n?/g, "\n").split("\n");
+  const start = lines.findIndex((l) => PROOF_HEADING.test(l));
+  if (start < 0) return [{ check: "pr-proof", path: "PR text", line: null, text: "no `## Proof` section" }];
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (SECTION_END.test(lines[i])) { end = i; break; }
+  }
+  const labels = PROOF_PARTS.map(proofLabel);
+  const labelAt = (line) => labels.findIndex((re) => re.test(line));
+  const found = [];
+  PROOF_PARTS.forEach((part, k) => {
+    let at = -1;
+    for (let i = start + 1; i < end; i++) if (labelAt(lines[i]) === k) { at = i; break; }
+    if (at < 0) {
+      found.push({ check: "pr-proof", path: "PR text", line: start + 1, text: `no \`${part}:\` part` });
+      return;
+    }
+    const body = [lines[at].match(labels[k])[1]];
+    for (let i = at + 1; i < end && labelAt(lines[i]) < 0; i++) body.push(lines[i]);
+    if (!body.some(hasText)) found.push({ check: "pr-proof", path: "PR text", line: at + 1, text: `\`${part}:\` is empty` });
+  });
+  return found;
+}
+
+module.exports = { CHECKS, PROOF_PARTS, analyze, checkPrText, parseDiff, isTestFile, modelAreas, fuzzMap, fuzzSetupGlobs };

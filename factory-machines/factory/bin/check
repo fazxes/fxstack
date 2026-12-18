@@ -2,10 +2,13 @@
 // check: machine checks on the change in a checkout, for the end of a task.
 //
 //   check [--repo <dir>] [--base <commit>]
+//   check --pr-text <file | ->
 //
 // It compares the working tree with the base: the merge-base of HEAD and
 // origin/main, or HEAD when there is none. New files count as part of the
-// change. It prints each finding with path:line and exits 1 when there is any.
+// change. With --pr-text it checks a pull request's text instead, from a file
+// or from standard input, for its proof. It prints each finding with path:line
+// and exits 1 when there is any.
 // Exit codes: 0 no findings, 1 findings, 2 a usage or setup problem.
 "use strict";
 
@@ -18,8 +21,16 @@ const EXIT = { clean: 0, findings: 1, usage: 2 };
 const MAX_NEW_FILE_BYTES = 2 * 1024 * 1024;
 
 function usage(msg) {
-  console.error(`${msg}\nUsage: check [--repo <dir>] [--base <commit>]`);
+  console.error(`${msg}\nUsage: check [--repo <dir>] [--base <commit>]\n       check --pr-text <file | ->`);
   process.exit(EXIT.usage);
+}
+
+function report(findings, where) {
+  console.log(`check: ${findings.length} findings in ${where}.\n`);
+  for (const f of findings) {
+    console.log(`- ${f.check} at ${f.line ? `${f.path}:${f.line}` : f.path}: ${f.text}`);
+    console.log(`  ${C.CHECKS[f.check]}`);
+  }
 }
 
 function option(name) {
@@ -49,6 +60,20 @@ function newFiles(repo) {
     out.push({ path: rel, text: buf.toString("utf8") });
   }
   return out;
+}
+
+const prText = option("--pr-text");
+if (prText !== undefined) {
+  let text;
+  try { text = fs.readFileSync(prText === "-" ? 0 : prText, "utf8"); } catch { usage(`cannot read the PR text from ${prText}.`); }
+  const found = C.checkPrText(text);
+  if (found.length === 0) {
+    console.log("check: the PR text has its proof.");
+    process.exit(EXIT.clean);
+  }
+  report(found, "the PR text");
+  console.log("\nFix the PR text, then run this check again.");
+  process.exit(EXIT.findings);
 }
 
 const repo = path.resolve(option("--repo") || process.cwd());
@@ -82,10 +107,6 @@ if (findings.length === 0) {
   console.log(`check: no findings in the change against ${short}.`);
   process.exit(EXIT.clean);
 }
-console.log(`check: ${findings.length} findings in the change against ${short}.\n`);
-for (const f of findings) {
-  console.log(`- ${f.check} at ${f.line ? `${f.path}:${f.line}` : f.path}: ${f.text}`);
-  console.log(`  ${C.CHECKS[f.check]}`);
-}
+report(findings, `the change against ${short}`);
 console.log("\nAct on each one as its line says, or name it in your report with the reason.");
 process.exit(EXIT.findings);
